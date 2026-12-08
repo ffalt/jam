@@ -45,7 +45,7 @@ jobs:
       - name: Test with coverage
         if: github.event_name != 'pull_request'
         run: npm run test:coverage -- --coverage-reporters=lcov
-      - uses: qltysh/qlty-action/coverage@v2.8.0
+      - uses: qltysh/qlty-action/coverage@v2.8.1
         if: github.event_name != 'pull_request'
         with:
           token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
