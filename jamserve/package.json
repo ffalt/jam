@@ -140,7 +140,7 @@
     "eslint-plugin-unicorn": "80.0.0",
     "jest": "30.5.2",
     "jest-openapi": "0.14.2",
-    "nock": "15.0.6",
+    "nock": "15.0.7",
     "rimraf": "6.1.4",
     "supertest": "7.3.2",
     "tmp": "0.2.7",
