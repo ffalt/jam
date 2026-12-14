@@ -8,6 +8,7 @@ import { capitalize } from '../../../utils/capitalize.js';
 export class Collection<T extends IDEntity<T>> {
 	private field!: PropertyMetadata;
 	private list?: Array<T>;
+	private itemIDs?: Set<string>;
 	private itemCount?: number;
 	public changeSet?: { add?: Array<T>; set?: Array<T>; remove?: Array<T> };
 
@@ -42,6 +43,7 @@ export class Collection<T extends IDEntity<T>> {
 
 	clear(): void {
 		this.list = undefined;
+		this.itemIDs = undefined;
 		this.itemCount = undefined;
 		this.changeSet = undefined;
 	}
@@ -49,6 +51,12 @@ export class Collection<T extends IDEntity<T>> {
 	async getIDs(options?: FindOptions<T>): Promise<Array<string>> {
 		const list = await this.getItems(options);
 		return list.map(item => item.id);
+	}
+
+	async hasID(id: string): Promise<boolean> {
+		const items = await this.getItems();
+		this.itemIDs ??= new Set(items.map(item => item.id));
+		return this.itemIDs.has(id);
 	}
 
 	async getItems(options?: FindOptions<IDEntity<T>>): Promise<Array<T>> {
@@ -79,9 +87,11 @@ export class Collection<T extends IDEntity<T>> {
 
 	async set(items: Array<T>): Promise<void> {
 		this.changeSet = { set: items as Array<any> };
-		if (this.list) {
-			this.list = items;
+		if (!this.list) {
+			return;
 		}
+		this.list = items;
+		this.itemIDs = undefined;
 	}
 
 	private getFuncName(mode: string, plural?: boolean): string {
@@ -119,9 +129,11 @@ export class Collection<T extends IDEntity<T>> {
 		}
 
 		this.changeSet.add.push(item);
-		if (this.list) {
-			this.list.push(item);
+		if (!this.list) {
+			return;
 		}
+		this.list.push(item);
+		this.itemIDs?.add(item.id);
 	}
 
 	private getOrderOptions(): FindOptions<IDEntity<T>> | undefined {

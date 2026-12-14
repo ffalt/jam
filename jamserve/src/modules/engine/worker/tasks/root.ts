@@ -157,14 +157,14 @@ export class RootWorker extends BaseWorker {
 		changes.roots.removed.add(root);
 	}
 
-	async scan(orm: Orm, root: Root, changes: Changes, startFolder?: Folder): Promise<void> {
+	async scan(orm: Orm, root: Root, changes: Changes, startFolder?: Folder, force = false): Promise<void> {
 		const dirScanner = new DirScanner();
 		const scanDir = await dirScanner.scan(startFolder?.path ?? root.path, startFolder?.level ?? 0);
-		const scanMatcher = new WorkerScan(orm, root.id, this.audioModule, this.imageModule, changes);
+		const scanMatcher = new WorkerScan(orm, root.id, this.audioModule, this.imageModule, changes, force);
 		const match = await scanMatcher.match(scanDir, startFolder);
 		const scanned = WorkerMergeScan.buildNodes(match);
 		const mergeRoot = startFolder ? await this.extendToRoot(scanned) : scanned;
-		const scanMerger = new WorkerMergeScan(orm, root.strategy, changes);
+		const scanMerger = new WorkerMergeScan(orm, root.strategy, changes, force);
 		await scanMerger.merge(mergeRoot);
 	}
 
@@ -184,9 +184,7 @@ export class RootWorker extends BaseWorker {
 	}
 
 	async refreshMeta(orm: Orm, root: Root, changes: Changes): Promise<void> {
-		const trackIDs = await orm.Track.findIDsFilter({ rootIDs: [root.id] });
-		changes.tracks.updated.appendIDs(trackIDs);
-		await this.scan(orm, root, changes);
+		await this.scan(orm, root, changes, undefined, true);
 	}
 
 	async mergeChanges(orm: Orm, root: Root, changes: Changes): Promise<void> {

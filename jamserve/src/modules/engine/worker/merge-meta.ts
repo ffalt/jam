@@ -1,6 +1,6 @@
 import { MetaMergerCache, MetaMergeTrackInfo } from './meta-cache.js';
 import { logger } from '../../../utils/logger.js';
-import { Changes } from './changes.js';
+import { ChangeSet, Changes } from './changes.js';
 import { Root } from '../../../entity/root/root.js';
 import { cUnknownArtist, MUSICBRAINZ_VARIOUS_ARTISTS_NAME } from '../../../types/consts.js';
 import { Artist } from '../../../entity/artist/artist.js';
@@ -13,7 +13,10 @@ import { Genre } from '../../../entity/genre/genre.js';
 import { extractAlbumName } from '../../../utils/album-name.js';
 import { Album } from '../../../entity/album/album.js';
 import { Track } from '../../../entity/track/track.js';
+import { Series } from '../../../entity/series/series.js';
 import { collectChunked } from '../../../utils/chunks.js';
+import { sameIDs } from '../../../utils/same-ids.js';
+import { Collection } from '../../orm/index.js';
 
 const log = logger('Worker.MetaMerger');
 
@@ -21,15 +24,66 @@ function isAlbumType(value?: string): value is AlbumType {
 	return (Object.values(AlbumType) as Array<string>).includes(value ?? '');
 }
 
+class WriteTracker<T extends { id: string }> {
+	private readonly written = new Set<string>();
+
+	constructor(
+		private readonly repository: { persistLater(entity: T): void },
+		private readonly changeSet: ChangeSet<T>
+	) {
+	}
+
+	markWritten(entity: T): void {
+		this.repository.persistLater(entity);
+		if (this.changeSet.added.has(entity)) {
+			return;
+		}
+
+		this.written.add(entity.id);
+		this.changeSet.updated.add(entity);
+	}
+
+	settle(entity: T, changed: boolean): void {
+		if (changed) {
+			this.markWritten(entity);
+		} else if (!this.written.has(entity.id) && !this.changeSet.added.has(entity)) {
+			this.changeSet.updated.delete(entity);
+		}
+	}
+}
+
 export class MetaMerger {
 	cache!: MetaMergerCache;
 	root!: Root;
+	private readonly artistWrites: WriteTracker<Artist>;
+	private readonly albumWrites: WriteTracker<Album>;
+	private readonly seriesWrites: WriteTracker<Series>;
 
 	constructor(
 		private readonly orm: Orm,
 		private readonly changes: Changes,
-		private readonly rootID: string
+		private readonly rootID: string,
+		private readonly force = false
 	) {
+		this.artistWrites = new WriteTracker<Artist>(orm.Artist, changes.artists);
+		this.albumWrites = new WriteTracker<Album>(orm.Album, changes.albums);
+		this.seriesWrites = new WriteTracker<Series>(orm.Series, changes.series);
+	}
+
+	private static async addToCollection<T extends { id: string }>(collection: Collection<T>, item: T): Promise<boolean> {
+		if (await collection.hasID(item.id)) {
+			return false;
+		}
+		await collection.add(item);
+		return true;
+	}
+
+	private static async setCollection<T extends { id: string }>(collection: Collection<T>, items: Array<T>): Promise<boolean> {
+		if (sameIDs(await collection.getIDs(), items.map(item => item.id))) {
+			return false;
+		}
+		await collection.set(items);
+		return true;
 	}
 
 	private static async collectArtistNames(artist: Artist): Promise<{ artistName: string; artistSortName: string; slug: string }> {
@@ -61,47 +115,82 @@ export class MetaMerger {
 		return [...types];
 	}
 
-	private async linkArtist(a: Artist, trackInfo: MetaMergeTrackInfo): Promise<void> {
-		await a.roots.add(this.root);
-		await a.folders.add(trackInfo.folder);
-		this.orm.Artist.persistLater(a);
+	private async linkArtist(artist: Artist, trackInfo: MetaMergeTrackInfo, albumArtist: boolean): Promise<boolean> {
+		const rootsChanged = await MetaMerger.addToCollection(artist.roots, this.root);
+		const foldersChanged = albumArtist ? await MetaMerger.addToCollection(artist.folders, trackInfo.folder) : false;
+		const changed = rootsChanged || foldersChanged || this.orm.Artist.isChanged(artist);
+		if (changed) {
+			this.artistWrites.markWritten(artist);
+		}
+		return changed;
 	}
 
 	private async addMeta(trackInfo: MetaMergeTrackInfo): Promise<void> {
 		const artist = await this.cache.findOrCreateArtist(trackInfo, false);
-		await this.linkArtist(artist, trackInfo);
-		await trackInfo.track.artist.set(artist);
-		await artist.tracks.add(trackInfo.track);
+		await this.linkArtist(artist, trackInfo, false);
+		const artistTrackChanged = trackInfo.track.artist.id() !== artist.id;
+		if (artistTrackChanged) {
+			await trackInfo.track.artist.set(artist);
+		}
 
 		const albumArtist: Artist = (trackInfo.folder.artist === MUSICBRAINZ_VARIOUS_ARTISTS_NAME) ?
 			await this.cache.findOrCreateCompilationArtist() :
 			await this.cache.findOrCreateArtist(trackInfo, true);
-		await this.linkArtist(albumArtist, trackInfo);
-		await trackInfo.track.albumArtist.set(albumArtist);
-		await albumArtist.albumTracks.add(trackInfo.track);
+		await this.linkArtist(albumArtist, trackInfo, true);
+		const albumArtistTrackChanged = trackInfo.track.albumArtist.id() !== albumArtist.id;
+		if (albumArtistTrackChanged) {
+			await trackInfo.track.albumArtist.set(albumArtist);
+		}
 
 		const album = await this.cache.findOrCreateAlbum(trackInfo, albumArtist);
-		await album.roots.add(this.root);
-		await album.folders.add(trackInfo.folder);
-		await album.tracks.add(trackInfo.track);
-		await trackInfo.track.album.set(album);
-		this.orm.Album.persistLater(album);
+		const albumRootsChanged = await MetaMerger.addToCollection(album.roots, this.root);
+		const albumFoldersChanged = await MetaMerger.addToCollection(album.folders, trackInfo.folder);
+		const albumTracksChanged = trackInfo.track.album.id() !== album.id;
+		if (albumTracksChanged) {
+			await trackInfo.track.album.set(album);
+		}
+		const albumChanged = albumRootsChanged || albumFoldersChanged || albumTracksChanged || this.orm.Album.isChanged(album);
+		if (albumChanged) {
+			this.albumWrites.markWritten(album);
+		}
 
 		if (trackInfo.tag.series) {
-			const series = await this.cache.findOrCreateSeries(trackInfo, albumArtist, album);
-			await series.roots.add(this.root);
-			await series.folders.add(trackInfo.folder);
-			await series.tracks.add(trackInfo.track);
-			await series.albums.add(album);
-			await trackInfo.track.series.set(series);
-			this.orm.Series.persistLater(series);
+			const series = await this.cache.findOrCreateSeries(trackInfo, albumArtist);
+			const seriesRootsChanged = await MetaMerger.addToCollection(series.roots, this.root);
+			const seriesFoldersChanged = await MetaMerger.addToCollection(series.folders, trackInfo.folder);
+			const seriesTracksChanged = trackInfo.track.series.id() !== series.id;
+			const seriesAlbumsChanged = await MetaMerger.addToCollection(series.albums, album);
+			if (seriesTracksChanged) {
+				await trackInfo.track.series.set(series);
+			}
+			const seriesChanged = seriesRootsChanged || seriesFoldersChanged || seriesTracksChanged ||
+				seriesAlbumsChanged || this.orm.Series.isChanged(series);
+			if (seriesChanged) {
+				this.seriesWrites.markWritten(series);
+			}
+		} else if (trackInfo.track.series.id()) {
+			await trackInfo.track.series.set(undefined);
+		}
+
+		if (artistTrackChanged) {
+			this.artistWrites.markWritten(artist);
+		}
+		if (albumArtistTrackChanged) {
+			this.artistWrites.markWritten(albumArtist);
+		}
+		if (!this.orm.Track.isChanged(trackInfo.track)) {
+			return;
 		}
 
 		this.orm.Track.persistLater(trackInfo.track);
+		if (!this.changes.tracks.added.has(trackInfo.track)) {
+			this.changes.tracks.updated.add(trackInfo.track);
+		}
 	}
 
 	private async loadChangedMeta(): Promise<void> {
-		const trackIDs = [...this.changes.tracks.updated.ids(), ...this.changes.tracks.removed.ids()];
+		const changedTrackIDs = [...this.changes.tracks.updated.ids(), ...this.changes.tracks.removed.ids()];
+		const trackIDs = this.force ? await this.orm.Track.findIDsFilter({ rootIDs: [this.rootID] }) : changedTrackIDs;
 		if (trackIDs.length > 0) {
 			log.info('Updating Metadata');
 			// Load all artists/albums/series for track, in case track artist changed
@@ -115,6 +204,11 @@ export class MetaMerger {
 			this.changes.series.updated.appendIDs(series);
 			const genres = await collectChunked(trackIDs, chunk => this.orm.Genre.findIDsFilter({ trackIDs: chunk }));
 			this.changes.genres.updated.appendIDs(genres.filter(id => !this.changes.genres.added.hasID(id)));
+		}
+		if (this.force) {
+			this.changes.artists.updated.appendIDs(await this.orm.Artist.findIDsFilter({ rootIDs: [this.rootID] }));
+			this.changes.albums.updated.appendIDs(await this.orm.Album.findIDsFilter({ rootIDs: [this.rootID] }));
+			this.changes.series.updated.appendIDs(await this.orm.Series.findIDsFilter({ rootIDs: [this.rootID] }));
 		}
 		await this.flush('Track/Folder');
 	}
@@ -153,7 +247,9 @@ export class MetaMerger {
 	}
 
 	private async applyChangedTracksMeta(): Promise<void> {
-		const changedTracks = [...this.changes.tracks.added.ids(), ...this.changes.tracks.updated.ids()];
+		const changedTracks = this.force ?
+			await this.orm.Track.findIDsFilter({ rootIDs: [this.rootID] }) :
+			[...this.changes.tracks.added.ids(), ...this.changes.tracks.updated.ids()];
 		const folderCache = new Map<string, Folder>();
 		for (const id of changedTracks) {
 			await this.applyChangedTrackMeta(id, folderCache);
@@ -167,20 +263,23 @@ export class MetaMerger {
 		log.debug('Updating artist', artist.name);
 		const currentTracks = await this.orm.Track.findFilter({ artistIDs: [id] });
 		const tracks = currentTracks.filter(t => !this.changes.tracks.removed.has(t));
-		await artist.tracks.set(tracks);
+		let changed = await MetaMerger.setCollection(artist.tracks, tracks);
 		const currentAlbumArtistTracks = await this.orm.Track.findFilter({ albumArtistIDs: [id] });
 		const albumTracks = currentAlbumArtistTracks.filter(t => !this.changes.tracks.removed.has(t));
-		await artist.albumTracks.set(albumTracks);
+		changed = await MetaMerger.setCollection(artist.albumTracks, albumTracks) || changed;
 		const allTracks = [...tracks, ...albumTracks];
 		if (allTracks.length === 0) {
 			this.changes.artists.removed.add(artist);
 			this.changes.artists.updated.delete(artist);
 		} else {
-			await this.updateArtistMeta(artist, allTracks);
+			changed = await this.updateArtistMeta(artist, allTracks) || changed;
+		}
+		if (allTracks.length > 0) {
+			this.artistWrites.settle(artist, changed);
 		}
 	}
 
-	private async updateArtistMeta(artist: Artist, tracks: Array<Track>): Promise<void> {
+	private async updateArtistMeta(artist: Artist, tracks: Array<Track>): Promise<boolean> {
 		if (artist.name !== MUSICBRAINZ_VARIOUS_ARTISTS_NAME) {
 			const { artistName, artistSortName, slug } = await MetaMerger.collectArtistNames(artist);
 			artist.name = artistName;
@@ -189,27 +288,34 @@ export class MetaMerger {
 		}
 		const artistAlbums = await artist.albums.getItems();
 		const albums = artistAlbums.filter(t => t.artist.id() === artist.id && !this.changes.albums.removed.has(t));
-		await artist.albums.set(albums);
+		let changed = await MetaMerger.setCollection(artist.albums, albums);
 		const folders: Array<Folder> = [];
-		let queue = await artist.folders.getItems();
-		for (const folder of queue) {
-			const folderAlbums = await folder.albums.getItems();
-			if (folderAlbums.some(a => (a.artist.id() === artist.id) && !this.changes.folders.removed.has(folder))) {
+		const folderIDs = new Set<string>();
+		for (const album of albums) {
+			const albumFolders = await album.folders.getItems();
+			for (const folder of albumFolders) {
+				if (folderIDs.has(folder.id) || this.changes.folders.removed.has(folder)) {
+					continue;
+				}
+
 				folders.push(folder);
+				folderIDs.add(folder.id);
 			}
 		}
-		queue = [...folders];
+		const queue = [...folders];
 		while (queue.length > 0) {
 			const folder = queue.shift();
 			const parent = await folder?.parent.get();
-			if (!(parent?.folderType === FolderType.artist && folders.every(f => f.id !== parent.id))) {
+			if (parent?.folderType !== FolderType.artist || folderIDs.has(parent.id)) {
 				continue;
 			}
 
 			folders.push(parent);
+			folderIDs.add(parent.id);
 			queue.push(parent);
 		}
-		await artist.folders.set(folders);
+		const foldersChanged = await MetaMerger.setCollection(artist.folders, folders);
+		changed = foldersChanged || changed;
 		const genreMap = new Map<string, Genre>();
 		for (const track of tracks) {
 			const genres = await track.genres.getItems();
@@ -217,9 +323,10 @@ export class MetaMerger {
 				genreMap.set(genre.id, genre);
 			}
 		}
-		await artist.genres.set(genreMap.values().toArray());
+		const genresChanged = await MetaMerger.setCollection(artist.genres, genreMap.values().toArray());
+		changed = genresChanged || changed;
 		artist.albumTypes = await MetaMerger.collectArtistAlbumTypes(artist);
-		this.orm.Artist.persistLater(artist);
+		return changed || this.orm.Artist.isChanged(artist);
 	}
 
 	private async applyChangedArtistsMeta(): Promise<void> {
@@ -239,7 +346,7 @@ export class MetaMerger {
 		const albums = seriesAlbums.filter(t => !this.changes.albums.removed.has(t));
 		const currentTracks = await this.orm.Track.findFilter({ seriesIDs: [id] });
 		const tracks = currentTracks.filter(t => !this.changes.tracks.removed.has(t));
-		await series.tracks.set(tracks);
+		let changed = await MetaMerger.setCollection(series.tracks, tracks);
 		if (tracks.length === 0) {
 			this.changes.series.removed.add(series);
 			this.changes.series.updated.delete(series);
@@ -252,9 +359,10 @@ export class MetaMerger {
 					genreMap.set(genre.id, genre);
 				}
 			}
-			await series.genres.set(genreMap.values().toArray());
+			changed = await MetaMerger.setCollection(series.genres, genreMap.values().toArray()) || changed;
 			series.albumTypes = [...albumTypes];
-			this.orm.Series.persistLater(series);
+			changed = this.orm.Series.isChanged(series) || changed;
+			this.seriesWrites.settle(series, changed);
 		}
 	}
 
@@ -272,25 +380,23 @@ export class MetaMerger {
 		log.debug('Updating album', album.name);
 		const currentTracks = await this.orm.Track.findFilter({ albumIDs: [id] });
 		const tracks = currentTracks.filter(t => !this.changes.tracks.removed.has(t));
-		await album.tracks.set(tracks);
+		let changed = await MetaMerger.setCollection(album.tracks, tracks);
 		if (tracks.length === 0) {
 			this.changes.albums.removed.add(album);
 			this.changes.albums.updated.delete(album);
 		} else {
-			await this.updateAlbumMeta(album, tracks);
+			changed = await this.updateAlbumMeta(album, tracks) || changed;
+			this.albumWrites.settle(album, changed);
 		}
 	}
 
-	private async updateAlbumMeta(album: Album, tracks: Array<Track>): Promise<void> {
-		const folders: Array<Folder> = [];
-		const albumFolders = await album.folders.getItems();
-		for (const folder of albumFolders) {
-			const folderAlbums = await folder.albums.getItems();
-			if (folderAlbums.some(a => a.id === album.id) && !this.changes.folders.removed.has(folder)) {
-				folders.push(folder);
-			}
-		}
-		await album.folders.set(folders);
+	private async updateAlbumMeta(album: Album, tracks: Array<Track>): Promise<boolean> {
+		const folderIDs = [...new Set(tracks.map(track => track.folder.idOrFail()))];
+		const folderByID = new Map((await this.orm.Folder.findByIDs(folderIDs)).map(folder => [folder.id, folder]));
+		const folders = folderIDs
+			.map(id => folderByID.get(id))
+			.filter((folder): folder is Folder => !!folder && !this.changes.folders.removed.has(folder));
+		let changed = await MetaMerger.setCollection(album.folders, folders);
 
 		const metaStatBuilder = new MetaStatBuilder();
 		for (const folder of folders) {
@@ -322,8 +428,8 @@ export class MetaMerger {
 		album.duration = duration;
 		album.seriesNr = metaStatBuilder.mostUsed('seriesNr');
 		album.year = metaStatBuilder.mostUsedNumber('year');
-		await album.genres.set(genreMap.values().toArray());
-		this.orm.Album.persistLater(album);
+		changed = await MetaMerger.setCollection(album.genres, genreMap.values().toArray()) || changed;
+		return changed || this.orm.Album.isChanged(album);
 	}
 
 	private async applyChangedAlbumsMeta(): Promise<void> {
@@ -345,8 +451,15 @@ export class MetaMerger {
 			this.changes.genres.updated.delete(genre);
 			this.orm.Genre.removeLater(genre);
 		} else {
-			await genre.tracks.set(tracks);
-			this.orm.Genre.persistLater(genre);
+			const changed = await MetaMerger.setCollection(genre.tracks, tracks);
+			if (changed || this.orm.Genre.isChanged(genre)) {
+				this.orm.Genre.persistLater(genre);
+				if (!this.changes.genres.added.has(genre)) {
+					this.changes.genres.updated.add(genre);
+				}
+			} else if (!this.changes.genres.added.has(genre)) {
+				this.changes.genres.updated.delete(genre);
+			}
 		}
 	}
 

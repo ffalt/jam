@@ -10,7 +10,7 @@ import { randomString } from '../src/utils/random.js';
 import { bindMockConfig, DBConfigs, getTestContainer } from './mock/mock.config.js';
 import { waitEngineStart } from './mock/mock.engine.js';
 import { Folder } from '../src/entity/folder/folder.js';
-import { Collection, EntityManager } from '../src/modules/orm/index.js';
+import { Collection, EntityManager, Reference } from '../src/modules/orm/index.js';
 import { WorkerRequestMode } from '../src/modules/engine/services/io/io.types.js';
 import { Changes } from '../src/modules/engine/worker/changes.js';
 import { Model } from 'sequelize';
@@ -43,6 +43,11 @@ import { v4 } from 'uuid';
 import nock from 'nock';
 import { StateHelper } from '../src/entity/state/state.helper.js';
 import { JAMSERVE_VERSION } from '../src/version.js';
+import { TrackUpdater } from '../src/modules/engine/worker/tasks/track.js';
+import { ImageModule } from '../src/modules/image/image.module.js';
+import { AudioModule } from '../src/modules/audio/audio.module.js';
+import { writeMockTrack } from './mock/mock.track.js';
+import { Logger } from '../src/utils/logger.js';
 
 const UNKNOWN_UUID = v4();
 const OLD_VERSION = '0.0.0-old';
@@ -187,6 +192,56 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				spy.mockRestore();
 				expect(calls).toBe(0); // it used to load children, tracks and artworks of every folder
 			});
+			it('should not mark an entity dirty when nullable values are unchanged', async () => {
+				// Arrange
+				const track = await orm.Track.findOneOrFail({ where: { root: mockRoot.id } });
+				const tag = await track.tag.getOrFail();
+				tag.albumSort = undefined;
+
+				// Act
+				const changed = orm.Tag.isChanged(tag);
+
+				// Assert
+				expect(changed).toBe(false);
+			});
+			it('should keep the tag row when a scan returns unchanged metadata', async () => {
+				// Arrange
+				const track = await orm.Track.findOneOrFail({ where: { root: mockRoot.id } });
+				const tag = await track.tag.getOrFail();
+				const tagID = tag.id;
+				const updater = new TrackUpdater(orm, engine.audio, new Changes());
+
+				// Act
+				const changed = await updater.updateTrackValues(track, path.join(track.path, track.fileName));
+				await orm.em.flush();
+
+				// Assert
+				expect(changed).toBe(false);
+				const updatedTrack = await orm.Track.oneOrFailByID(track.id);
+				expect((await updatedTrack.tag.getOrFail()).id).toBe(tagID);
+			});
+			it('should update an existing tag row when a file changed', async () => {
+				// Arrange
+				const folderMock = mockRoot.folders[0].folders[0];
+				const trackMock = folderMock.tracks[0];
+				const storedTrack = await orm.Track.findOneOrFail({
+					where: { path: ensureTrailingPathSeparator(folderMock.path), fileName: trackMock.name }
+				});
+				const tagID = (await storedTrack.tag.getOrFail()).id;
+				trackMock.artist = 'changed artist';
+				await writeMockTrack(trackMock);
+
+				// Act
+				const changes = await workerService.root.refreshMeta({ rootID: mockRoot.id });
+
+				// Assert
+				expect(changes.tracks.updated.ids()).toEqual([storedTrack.id]);
+				const tag = await (await orm.Track.oneOrFailByID(storedTrack.id)).tag.getOrFail();
+				expect(tag.id).toBe(tagID);
+				expect(tag.artist).toBe(trackMock.artist);
+				expect(changes.artists.updated.size + changes.artists.added.size).toBeGreaterThan(0);
+				expect(changes.albums.updated.size + changes.albums.added.size).toBeGreaterThan(0);
+			});
 			it('should remove a second track entry pointing at the same file', async () => {
 				// Arrange: a duplicate as an earlier version of jam could leave behind
 				const track = await orm.Track.findOneOrFail({ where: { fileName: '2 - title 2 - artist 1.mp3' } });
@@ -247,17 +302,83 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				expect(result).toEqual([]);
 				expect(calls).toBe(3); // 500 + 500 + 200
 			});
-			it('should refresh the meta data of all tracks', async () => {
+			it('should not log track updates for unchanged tracks when refreshing metadata', async () => {
 				// Arrange
+				const info = jest.spyOn(Logger.prototype, 'info');
+
+				// Act
+				await workerService.root.refreshMeta({ rootID: mockRoot.id });
+
+				// Assert
+				const messages = info.mock.calls.map(call => call[0]);
+				expect(messages).not.toContain('Updating Track');
+				info.mockRestore();
+			});
+			it('should load each folder once when refreshing metadata', async () => {
+				// Arrange
+				const folderCount = await orm.Folder.count();
+				const referenceSpy = jest.spyOn(Reference.prototype, 'getOrFail');
+
+				// Act
+				await workerService.root.refreshMeta({ rootID: mockRoot.id });
+
+				// Assert
+				const folderLoads = referenceSpy.mock.contexts
+					.filter(context => (context as unknown as { field: { name: string } }).field.name === 'folder');
+				expect(folderLoads.length).toBeLessThanOrEqual(folderCount);
+				referenceSpy.mockRestore();
+			});
+			it('should not load track lists to link tracks when refreshing metadata', async () => {
+				// Arrange
+				const hasID = jest.spyOn(Collection.prototype, 'hasID');
+
+				// Act
+				await workerService.root.refreshMeta({ rootID: mockRoot.id });
+
+				// Assert
+				const fieldNames = hasID.mock.contexts.map(context => (context as unknown as { field: { name: string } }).field.name);
+				expect(fieldNames).not.toContain('tracks');
+				expect(fieldNames).not.toContain('albumTracks');
+				hasID.mockRestore();
+			});
+			it('should skip unchanged writes when refreshing all metadata', async () => {
+				// Arrange
+				const save = jest.spyOn(Model.prototype, 'save');
+				const bulkCreate = jest.spyOn(Model, 'bulkCreate');
+				const destroy = jest.spyOn(Model, 'destroy');
+				const instanceDestroy = jest.spyOn(Model.prototype, 'destroy');
+				const update = jest.spyOn(Model, 'update');
+				const clearImages = jest.spyOn(ImageModule.prototype, 'clearImageCacheByIDs');
+				const clearAudio = jest.spyOn(AudioModule.prototype, 'clearCacheByIDs');
 
 				// Act
 				const changes = await workerService.root.refreshMeta({ rootID: mockRoot.id });
 
 				// Assert
-				expect(changes.tracks.updated.size).toBe(mockRoot.expected.tracks);
-				expect(changes.tracks.added.size).toBe(0);
-				expect(changes.tracks.removed.size).toBe(0);
+				expect({
+					folders: changes.folders.updated.ids(),
+					tracks: changes.tracks.updated.ids(),
+					artists: changes.artists.updated.ids(),
+					albums: changes.albums.updated.ids(),
+					series: changes.series.updated.ids(),
+					genres: changes.genres.updated.ids()
+				}).toEqual({ folders: [], tracks: [], artists: [], albums: [], series: [], genres: [] });
+				expect(save).not.toHaveBeenCalled();
+				expect(bulkCreate).not.toHaveBeenCalled();
+				expect(destroy).not.toHaveBeenCalled();
+				expect(instanceDestroy).not.toHaveBeenCalled();
+				expect(update).not.toHaveBeenCalled();
+				expect(clearImages).not.toHaveBeenCalled();
+				expect(clearAudio).not.toHaveBeenCalled();
 				await validateMock(mockRoot, workerService, orm);
+
+				save.mockRestore();
+				bulkCreate.mockRestore();
+				destroy.mockRestore();
+				instanceDestroy.mockRestore();
+				update.mockRestore();
+				clearImages.mockRestore();
+				clearAudio.mockRestore();
 			});
 			it('should remove missing in the root', async () => {
 				// Arrange
@@ -448,6 +569,36 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				// Assert
 				expect(await engine.settings.settingsVersion(engine.orm.fork())).toBe(OLD_VERSION);
 				await waitForVersion(JAMSERVE_VERSION);
+			});
+			it('should force a scan and clear derived caches for a version change', async () => {
+				// Arrange
+				const settings = (await orm.Settings.findOne({ where: { section: 'jamserve' } })) ??
+					orm.Settings.create({ section: 'jamserve', data: '{}', version: OLD_VERSION });
+				settings.version = OLD_VERSION;
+				settings.data = JSON.stringify(engine.settings.settings);
+				await orm.Settings.persistAndFlush(settings);
+				const cacheFile = path.join(engine.config.getDataPath(['cache', 'images']), 'stale-image');
+				const avatarFile = path.join(engine.config.getDataPath(['images']), 'avatar');
+				const podcastFile = path.join(engine.config.getDataPath(['podcasts']), 'episode.mp3');
+				const uploadFile = path.join(engine.config.getDataPath(['cache', 'uploads']), 'upload.mp3');
+				await fse.outputFile(cacheFile, 'stale');
+				await fse.outputFile(avatarFile, 'avatar');
+				await fse.outputFile(podcastFile, 'podcast');
+				await fse.outputFile(uploadFile, 'upload');
+				const startUpRefresh = jest.spyOn(engine.io.root, 'startUpRefresh');
+
+				// Act
+				await (engine as unknown as { checkRescan(orm: Orm): Promise<void> }).checkRescan(orm);
+
+				// Assert
+				expect(startUpRefresh).toHaveBeenCalledWith(orm, true);
+				expect(await fse.pathExists(cacheFile)).toBe(false);
+				expect(await fse.pathExists(avatarFile)).toBe(true);
+				expect(await fse.pathExists(podcastFile)).toBe(true);
+				expect(await fse.pathExists(uploadFile)).toBe(true);
+				await waitEngineStart(engine);
+				await waitForVersion(JAMSERVE_VERSION);
+				startUpRefresh.mockRestore();
 			});
 			it('should combine/remove artists and albums from different roots', async () => {
 				const dir2 = tmp.dirSync();
@@ -787,6 +938,48 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				expectChanges(changes, {});
 				await validateMock(mockRoot, workerService, orm);
 			});
+
+			it('should unlink tracks from a series when the tag has no series anymore', async () => {
+				// Arrange
+				const folderMock = mockRoot.folders[0].folders[0];
+				for (const trackMock of folderMock.tracks) {
+					trackMock.group = undefined;
+					trackMock.groupNr = undefined;
+					await writeMockTrack(trackMock);
+				}
+				const tracks = await orm.Track.find({ where: { path: ensureTrailingPathSeparator(folderMock.path) } });
+				const trackIDs = tracks.map(track => track.id);
+
+				// Act
+				await workerService.root.refreshMeta({ rootID: mockRoot.id });
+
+				// Assert
+				expect(trackIDs.length).toBe(folderMock.tracks.length);
+				for (const id of trackIDs) {
+					const track = await orm.Track.oneOrFailByID(id);
+					expect(track.series.id()).toBeFalsy();
+				}
+				const series = await orm.Series.findOneOrFail({ where: { name: 'audiobook series 1' } });
+				const seriesTrackIDs = await series.tracks.getIDs();
+				expect(seriesTrackIDs.some(id => trackIDs.includes(id))).toBe(false);
+			});
+
+			it('should link a new album to an unchanged series', async () => {
+				// Arrange
+				const folderMock = mockRoot.folders[0].folders[0];
+				for (const trackMock of folderMock.tracks) {
+					trackMock.album = 'album 1 renamed';
+					await writeMockTrack(trackMock);
+				}
+
+				// Act
+				await workerService.root.refreshMeta({ rootID: mockRoot.id });
+
+				// Assert
+				const album = await orm.Album.findOneOrFail({ where: { name: 'album 1 renamed' } });
+				const series = await orm.Series.findOneOrFail({ where: { name: 'audiobook series 1' } });
+				expect(await series.albums.getIDs()).toContain(album.id);
+			});
 		});
 
 		describe('scan soundtrack albums as soundtrack albums', () => {
@@ -1004,7 +1197,6 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 					expectChanges(restorechanges, {
 						tracksNew: trackCount,
 						foldersNew: folderCount,
-						foldersUpdate: 1,
 						artistsNew: 2,
 						albumsNew: albumCount,
 						artworksNew: artworkCount
@@ -1053,9 +1245,6 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 					let changes = await workerService.folder.move({ rootID: mockRoot.id, newParentID: artistFolder.id, folderIDs: [albumFolder.id] });
 					expectChanges(changes, {
 						foldersUpdate: 5, // 3 = the multialbum with 2 childs, 1 = the old parent, 1 = the new parent
-						artistsUpdate: 1,
-						albumsUpdate: 1,
-						genresUpdate: 1,
 						artworksUpdate: artworkCount,
 						tracksUpdate: trackCount
 					});
@@ -1063,9 +1252,6 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 					changes = await workerService.folder.move({ rootID: mockRoot.id, newParentID: oldParentID, folderIDs: [albumFolder.id] });
 					expectChanges(changes, {
 						foldersUpdate: 5,
-						albumsUpdate: 1,
-						artistsUpdate: 1,
-						genresUpdate: 1,
 						artworksUpdate: artworkCount,
 						tracksUpdate: trackCount
 					});
@@ -1503,20 +1689,18 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				it('should move tracks', async () => {
 					let changes = await workerService.track.move({ ...options, newParentID: album3Folder.id });
 					expectChanges(changes, {
-						artistsUpdate: 1,
 						foldersUpdate: 2,
 						tracksUpdate: trackIDs.length,
-						albumsUpdate: 1,
-						genresUpdate: 1
+						artistsUpdate: 1,
+						albumsUpdate: 1
 					});
 
 					changes = await workerService.track.move({ ...options, newParentID: albumFolder.id });
 					expectChanges(changes, {
-						artistsUpdate: 1,
 						foldersUpdate: 2,
 						tracksUpdate: trackIDs.length,
-						albumsUpdate: 1,
-						genresUpdate: 1
+						artistsUpdate: 1,
+						albumsUpdate: 1
 					});
 				});
 			});
@@ -1559,10 +1743,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 					const changes = await workerService.track.rename(options);
 					expectChanges(changes, {
 						foldersUpdate: 1,
-						tracksUpdate: 1,
-						albumsUpdate: 1,
-						artistsUpdate: 1,
-						genresUpdate: 1
+						tracksUpdate: 1
 					});
 				});
 
@@ -1623,7 +1804,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 
 				it('should refresh a track', async () => {
 					const changes = await workerService.track.refresh(options);
-					expectChanges(changes, { foldersUpdate: 1, tracksUpdate: 1, artistsUpdate: 1, albumsUpdate: 1, genresUpdate: 1 });
+					expectChanges(changes, { foldersUpdate: 1, tracksUpdate: 1 });
 				});
 
 				it('should refresh change an album type after track updates', async () => {
@@ -1645,9 +1826,11 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 						req.tags.push({ trackID: track.id, tag: rawTag });
 					}
 					const changes = await workerService.track.writeTags(req);
-					expectChanges(changes, { foldersUpdate: 3, tracksUpdate: tracks.length, artistsUpdate: 1, albumsUpdate: 1, genresUpdate: 1 });
+					expectChanges(changes, { foldersUpdate: 2, tracksUpdate: tracks.length, artistsUpdate: 1, albumsUpdate: 1 });
 					const updatedAlbum = await orm.Album.oneOrFailFilter({ artist: 'artist 1', name: 'album 1' });
 					expect(updatedAlbum.albumType).toBe(AlbumType.bootleg);
+					const updatedArtist = await orm.Artist.oneOrFailFilter({ name: 'artist 1' });
+					expect(updatedArtist.albumTypes).toContain(AlbumType.bootleg);
 				});
 				it('should refresh change an album artist after track updates', async () => {
 					const album = await orm.Album.oneOrFailFilter({ artist: 'artist 1', name: 'album 1' });
@@ -1668,7 +1851,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 						req.tags.push({ trackID: track.id, tag: rawTag });
 					}
 					const changes = await workerService.track.writeTags(req);
-					expectChanges(changes, { foldersUpdate: 3, tracksUpdate: tracks.length, artistsUpdate: 2, albumsRemoved: 1, albumsNew: 1, genresUpdate: 1 });
+					expectChanges(changes, { foldersUpdate: 1, tracksUpdate: tracks.length, artistsUpdate: 2, albumsRemoved: 1, albumsNew: 1 });
 					await orm.Album.oneOrFailFilter({ artist: 'artist 5', name: 'album 1' });
 				});
 			});

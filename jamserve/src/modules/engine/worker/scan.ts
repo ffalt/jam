@@ -76,7 +76,8 @@ export class WorkerScan {
 		private readonly rootID: string,
 		audioModule: AudioModule,
 		private readonly imageModule: ImageModule,
-		private readonly changes: Changes
+		private readonly changes: Changes,
+		private readonly force = false
 	) {
 		this.trackUpdater = new TrackUpdater(orm, audioModule, changes);
 	}
@@ -133,13 +134,16 @@ export class WorkerScan {
 		};
 	}
 
-	private async setTrackValues(file: ScanFile, track: Track): Promise<MatchTrack> {
+	private async setTrackValues(file: ScanFile, track: Track): Promise<{ match: MatchTrack; changed: boolean }> {
 		track.fileSize = file.size;
 		track.statCreated = file.ctime;
 		track.statModified = file.mtime;
-		await this.trackUpdater.updateTrackValues(track, file.path);
-		this.orm.Track.persistLater(track);
-		return WorkerScan.buildTrackMatch(track);
+		const tagChanged = await this.trackUpdater.updateTrackValues(track, file.path);
+		const changed = tagChanged || this.orm.Track.isChanged(track);
+		if (changed) {
+			this.orm.Track.persistLater(track);
+		}
+		return { match: await WorkerScan.buildTrackMatch(track), changed };
 	}
 
 	private async buildTrack(file: ScanFile, parent: Folder): Promise<MatchTrack> {
@@ -152,16 +156,20 @@ export class WorkerScan {
 		await track.folder.set(parent);
 		await track.root.set(this.root);
 		this.changes.tracks.added.add(track);
-		return await this.setTrackValues(file, track);
+		return (await this.setTrackValues(file, track)).match;
 	}
 
 	private async updateTrack(file: ScanFile, track: Track): Promise<MatchTrack | undefined> {
 		if (this.changes.tracks.removed.has(track)) {
 			return;
 		}
+		const result = await this.setTrackValues(file, track);
+		if (!result.changed) {
+			return result.match;
+		}
 		log.info('Updating Track', file.path);
 		this.changes.tracks.updated.add(track);
-		return await this.setTrackValues(file, track);
+		return result.match;
 	}
 
 	private async buildFolder(dir: ScanDir, parent?: Folder): Promise<Folder> {
@@ -344,7 +352,8 @@ export class WorkerScan {
 			return;
 		}
 		scanTracks.delete(filename);
-		if (this.changes.tracks.updated.has(track) ||
+		if (this.force ||
+			this.changes.tracks.updated.has(track) ||
 			scanTrack.size !== track.fileSize ||
 			!isSameDate(scanTrack.ctime, track.statCreated) ||
 			!isSameDate(scanTrack.mtime, track.statModified)) {
@@ -352,7 +361,7 @@ export class WorkerScan {
 			if (t) {
 				result.tracks.push(new ObjTrackMatch(t));
 			}
-			result.changed = true;
+			result.changed ||= this.changes.tracks.updated.has(track);
 		} else {
 			result.tracks.push(new ObjLoadTrackMatch(track));
 		}

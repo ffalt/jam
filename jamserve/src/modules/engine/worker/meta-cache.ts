@@ -76,7 +76,7 @@ export class MetaMergerCache {
 		return series ?? undefined;
 	}
 
-	async findOrCreateSeries(trackInfo: MetaMergeTrackInfo, artist: Artist, album: Album): Promise<Series> {
+	async findOrCreateSeries(trackInfo: MetaMergeTrackInfo, artist: Artist): Promise<Series> {
 		let series: Series | undefined | null = await this.findSeriesInCache(trackInfo, artist.id);
 		if (series) {
 			return series;
@@ -88,7 +88,6 @@ export class MetaMergerCache {
 			series = await this.buildSeries(trackInfo, artist);
 			this.changes.series.added.add(series);
 		}
-		await series.albums.add(album);
 		this.seriesCache.push({ series, artist });
 		return series;
 	}

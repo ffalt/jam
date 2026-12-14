@@ -23,8 +23,8 @@ export class ChangesWorker extends BaseWorker {
 		return { root, orm, changes: new Changes() };
 	}
 
-	async finish(orm: Orm, changes: Changes, root: Root): Promise<Changes> {
-		const metaMerger = new MetaMerger(orm, changes, root.id);
+	async finish(orm: Orm, changes: Changes, root: Root, force = false): Promise<Changes> {
+		const metaMerger = new MetaMerger(orm, changes, root.id, force);
 		await metaMerger.mergeMeta();
 		await ChangesWorker.mergeDependendRemovals(orm, changes);
 		await ChangesWorker.mergeRemovals(orm, changes);

@@ -19,6 +19,10 @@ export class EntityRepository<Entity extends IDEntity<Entity>> {
 		this.em.persistLater(this.entityName, entity);
 	}
 
+	isChanged(entity: Entity): boolean {
+		return this.em.isChanged(entity);
+	}
+
 	async findOne(options: FindOptions<Entity>): Promise<Entity | undefined> {
 		return this.em.findOne<Entity>(this.entityName, options);
 	}

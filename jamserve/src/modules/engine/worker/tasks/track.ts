@@ -16,6 +16,7 @@ import { Genre } from '../../../../entity/genre/genre.js';
 import { MediaTagRaw } from '../../../../entity/tag/tag.model.js';
 import { TrackLyrics } from '../../../../entity/track/track.model.js';
 import { logger } from '../../../../utils/logger.js';
+import { sameIDs } from '../../../../utils/same-ids.js';
 
 const log = logger('TrackWorker');
 
@@ -29,20 +30,32 @@ export class TrackUpdater {
 	) {
 	}
 
-	public async updateTrackValues(track: Track, filename: string): Promise<void> {
+	public async updateTrackValues(track: Track, filename: string): Promise<boolean> {
 		const data = await this.audioModule.read(filename);
-		const tag = this.orm.Tag.createByScan(data, filename);
-		this.orm.Tag.persistLater(tag);
 		const oldTag = await track.tag.get();
+		let tagChanged = true;
 		if (oldTag) {
-			this.orm.Tag.removeLater(oldTag);
+			this.orm.Tag.applyScan(oldTag, data, filename);
+			tagChanged = this.orm.Tag.isChanged(oldTag);
+			if (tagChanged) {
+				this.orm.Tag.persistLater(oldTag);
+			}
+		} else {
+			const tag = this.orm.Tag.createByScan(data, filename);
+			this.orm.Tag.persistLater(tag);
+			await track.tag.set(tag);
 		}
-		await track.tag.set(tag);
+		const tag = oldTag ?? await track.tag.getOrFail();
 		const genres = await this.findOrCreateGenres(tag);
 		const ids = await track.genres.getIDs();
-		const removedGenreIDs = ids.filter(id => genres.every(g => g.id !== id));
-		this.changes.genres.updated.appendIDs(removedGenreIDs);
-		await track.genres.set(genres);
+		const nextIDs = genres.map(genre => genre.id);
+		const genresDiffer = !sameIDs(ids, nextIDs);
+		if (genresDiffer) {
+			const removedGenreIDs = ids.filter(id => !nextIDs.includes(id));
+			this.changes.genres.updated.appendIDs(removedGenreIDs);
+			await track.genres.set(genres);
+		}
+		return tagChanged || genresDiffer;
 	}
 
 	async findOrCreateGenres(tag: TrackTag): Promise<Array<Genre>> {
