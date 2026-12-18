@@ -78,7 +78,7 @@ export class QueueComponent {
 		}
 		this.currentTouchX = event.touches[0].clientX;
 		const deltaX = this.currentTouchX - this.touchStartX;
-		this.currentSwipeElement.style.marginLeft = `${Math.min(Math.max(0, deltaX), 200).toString()}px`;
+		this.currentSwipeElement.style.marginLeft = `${String(Math.min(Math.max(0, deltaX), 200))}px`;
 	}
 
 	onTouchEnd(_event: TouchEvent, track: Jam.MediaBase): void {

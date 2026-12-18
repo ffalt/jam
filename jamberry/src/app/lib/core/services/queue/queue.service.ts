@@ -48,8 +48,8 @@ export class QueueService {
 		return !!this.getNext();
 	}
 
-	set(tracks?: Array<Jam.Track>): void {
-		this.entries = tracks ?? [];
+	set(tracks: Array<Jam.Track> = []): void {
+		this.entries = tracks;
 		this.currentIndex = -1;
 	}
 

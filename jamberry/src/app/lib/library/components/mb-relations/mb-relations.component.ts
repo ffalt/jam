@@ -31,10 +31,10 @@ export class MbRelationsComponent implements OnChanges {
 		}
 	}
 
-	displayRelationGroups(relations?: Array<MusicBrainz.Relation>): void {
+	displayRelationGroups(relations: Array<MusicBrainz.Relation> = []): void {
 		this.urlRelationGroup = undefined;
 		const relTypes: { [name: string]: { [type: string]: Array<MusicBrainz.Relation> } } = {};
-		const relationLists = relations ?? [];
+		const relationLists = relations;
 		for (const rel of relationLists) {
 			relTypes[rel.targetType] ??= {};
 			relTypes[rel.targetType][rel.type] ??= [];

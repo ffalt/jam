@@ -56,7 +56,6 @@ export class TabPortalOutlet {
 			return;
 		}
 
-		// eslint-disable-next-line unicorn/no-null
 		current.portal.setAttachedHost(null);
 		this.curTab = undefined;
 	}

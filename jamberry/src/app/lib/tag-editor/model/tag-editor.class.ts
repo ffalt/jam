@@ -66,7 +66,7 @@ export class TagEditor {
 			const trackNr = getTackNrFromFile(edit.track.name);
 			if (trackNr) {
 				const id = getPartOfSetID(edit);
-				const text = `${trackNr}/${(folderCounts[id] ?? 0).toString()}`;
+				const text = `${trackNr}/${String(folderCounts[id] ?? 0)}`;
 				this.updateEditTextCell(edit, column, text);
 			}
 		}
@@ -91,7 +91,7 @@ export class TagEditor {
 		for (const edit of this.edits) {
 			const id = getPartOfSetID(edit);
 			folderAdds[id] = (folderAdds[id] ?? 0) + 1;
-			const text = `${(folderAdds[id] ?? 0).toString()}/${(folderCounts[id] ?? 0).toString()}`;
+			const text = `${String(folderAdds[id] ?? 0)}/${String(folderCounts[id] ?? 0)}`;
 			this.updateEditTextCell(edit, column, text);
 		}
 	}
@@ -101,7 +101,7 @@ export class TagEditor {
 		for (const [i, edit] of this.edits.entries()) {
 			const cell: RawTagEditCell<{ text: string }> | undefined = edit.cells[index];
 			let text = (cell.frames.length > 0) ? cell.frames[0].value.text : '';
-			text = (`${text} ${(i + 1).toString()}`).trim();
+			text = (`${text} ${String(i + 1)}`).trim();
 			this.updateEditTextCell(edit, column, text);
 		}
 	}
@@ -116,7 +116,7 @@ export class TagEditor {
 		}
 		for (const edit of this.edits) {
 			const cell = edit.cells[index];
-			const text = `${(folderIDs.indexOf(cell.track.parentID) + 1).toString()}/${folderIDs.length.toString()}`;
+			const text = `${String(folderIDs.indexOf(cell.track.parentID) + 1)}/${String(folderIDs.length)}`;
 			this.updateEditTextCell(edit, column, text);
 		}
 	}
@@ -133,13 +133,13 @@ export class TagEditor {
 			if (cell.frames.length > 0) {
 				trackNr = cell.frames[0].value.text.split('/', 1)[0];
 				if (!Number.isNaN(Number(trackNr))) {
-					trackNr = Number(trackNr).toString();
+					trackNr = String(Number(trackNr));
 				}
 			} else {
 				trackNr = getTackNrFromFile(edit.track.name);
 			}
-			trackNr ??= (i + 1).toString();
-			const text = `${(trackNr)}/${(folderCounts[edit.track.parentID] ?? 0).toString()}`;
+			trackNr ??= String(i + 1);
+			const text = `${(trackNr)}/${String(folderCounts[edit.track.parentID] ?? 0)}`;
 			this.updateEditTextCell(edit, column, text);
 		}
 	}

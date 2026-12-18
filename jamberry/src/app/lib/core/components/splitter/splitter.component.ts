@@ -44,7 +44,7 @@ export class SplitterComponent {
 		if (!this.leftSnap() && this.element.nativeElement.parentNode) {
 			offsetX = (this.element.nativeElement.parentNode as HTMLElement).offsetWidth - offsetX;
 		}
-		this.drag.element.style.width = `${Math.max(0, offsetX).toString()}px`;
+		this.drag.element.style.width = `${String(Math.max(0, offsetX))}px`;
 	}
 
 	onTouchStart(event: TouchEvent): void {

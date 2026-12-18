@@ -92,7 +92,7 @@ bootstrapApplication(AppComponent, {
 		...provideTheme(themeConfig)
 	]
 })
-	// eslint-disable-next-line unicorn/prefer-top-level-await
+
 	.catch((error: unknown) => {
 		console.error(error);
 	});

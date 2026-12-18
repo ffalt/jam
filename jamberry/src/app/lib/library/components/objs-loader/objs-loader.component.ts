@@ -55,7 +55,7 @@ export class ObjsLoaderComponent {
 				if (this.activeRequest !== request) {
 					return;
 				}
-				this.objs.update(current => [...(current ?? []), ...data.items]);
+				this.objs.update((current = []) => [...current, ...data.items]);
 				loadMore.hasMore.set((data.list.total ?? 0) > (this.objs()?.length ?? 0));
 				loadMore.total.set(data.list.total);
 				loadMore.loading.set(false);

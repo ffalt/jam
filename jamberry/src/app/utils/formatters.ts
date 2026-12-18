@@ -1,5 +1,5 @@
 export function padTime(val: number): string {
-	return (val <= 9) ? `0${val.toString()}` : val.toString();
+	return (val <= 9) ? `0${String(val)}` : String(val);
 }
 
 export function splitTime(value: number): { days: number; hours: number; minutes: number; seconds: number } {
@@ -27,10 +27,10 @@ export function formatDuration(val: number): string {
 	const time = splitTime(val / 1000);
 	const duration: Array<string> = [];
 	if (time.days > 0) {
-		duration.push(`${time.days.toString()}d `);
+		duration.push(`${String(time.days)}d `);
 	}
 	if (time.hours > 0) {
-		duration.push(duration.length > 0 ? `${padTime(time.hours)}:` : `${time.hours.toString()}:`);
+		duration.push(duration.length > 0 ? `${padTime(time.hours)}:` : `${String(time.hours)}:`);
 	}
 	duration.push(padTime(time.minutes), `:${padTime(time.seconds)}`);
 	return duration.join('');

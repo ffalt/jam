@@ -1,3 +1,12 @@
+const SYMBOL_COMMAND = '\u{2318}'; // ⌘
+const SYMBOL_SHIFT = '\u{21E7}'; // ⇧
+const SYMBOL_LEFT = '\u{2190}'; // ←
+const SYMBOL_RIGHT = '\u{2192}'; // →
+const SYMBOL_UP = '\u{2191}'; // ↑
+const SYMBOL_DOWN = '\u{2193}'; // ↓
+const SYMBOL_RETURN = '\u{23CE}'; // ⏎
+const SYMBOL_BACKSPACE = '\u{232B}'; // ⌫
+
 export class Hotkey {
 	formattedVal?: Array<string>;
 
@@ -38,14 +47,14 @@ export class Hotkey {
 
 	static symbolize(combo: string): string {
 		const map: Record<string, string> = {
-			command: '\u{2318}', // ⌘
-			shift: '\u{21E7}', // ⇧
-			left: '\u{2190}', // ←
-			right: '\u{2192}', // →
-			up: '\u{2191}', // ↑
-			down: '\u{2193}', // ↓
-			return: '\u{23CE}', // ⏎
-			backspace: '\u{232B}' // ⌫
+			command: SYMBOL_COMMAND,
+			shift: SYMBOL_SHIFT,
+			left: SYMBOL_LEFT,
+			right: SYMBOL_RIGHT,
+			up: SYMBOL_UP,
+			down: SYMBOL_DOWN,
+			return: SYMBOL_RETURN,
+			backspace: SYMBOL_BACKSPACE
 		};
 		const comboSplit: Array<string> = combo.split('+');
 

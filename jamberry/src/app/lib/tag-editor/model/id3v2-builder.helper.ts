@@ -217,7 +217,7 @@ export class ID3V24TagBuilder {
 	}
 
 	year(year?: number): this {
-		this.rawBuilder.text('TORY', year ? year.toString() : undefined);
+		this.rawBuilder.text('TORY', year ? String(year) : undefined);
 		return this;
 	}
 

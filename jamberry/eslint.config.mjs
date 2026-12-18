@@ -120,6 +120,7 @@ const commonUnicornRules = {
 	"unicorn/explicit-length-check": "off",
 	"unicorn/empty-brace-spaces": "off",
 	"unicorn/no-useless-promise": "off",
+	"unicorn/no-null": "off",
 	"unicorn/no-useless-undefined": "off",
 	"unicorn/no-useless-promise-resolve-reject": "off",
 	"unicorn/prefer-add-event-listener": "off",
