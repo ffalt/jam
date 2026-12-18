@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.7.2](https://github.com/ffalt/jam/compare/v0.7.1...v0.7.2) (2026-12-18)
+
+### Bug Fixes
+
+* **worker:** skip unchanged metadata writes during refresh ([dc7f8e0](https://github.com/ffalt/jam/commit/dc7f8e05331326b5b3c01341aeaf06e356992a4a))
+
 ## [0.7.1](https://github.com/ffalt/jam/compare/v0.7.0...v0.7.1) (2026-11-26)
 
 ### Maintenance
