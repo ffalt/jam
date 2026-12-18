@@ -1,0 +1,1 @@
+function r(){return String(Math.floor(Math.random()*9999999))}export{r as t};
