@@ -22,7 +22,7 @@ export function mapManagedToSource(instance) {
     const source = instance._source;
     for (const field of instance._meta.fields) {
         if (!field.isRelation) {
-            source.set(field.name, transformValueForDB(instance[field.name], field));
+            source.set(field.name, transformValueForDB(instance[field.name], field) ?? null);
         }
     }
     (_a = instance._source).createdAt ?? (_a.createdAt = instance.createdAt);

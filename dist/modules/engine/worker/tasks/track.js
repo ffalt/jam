@@ -13,6 +13,7 @@ import { processQueue } from '../../../../utils/queue.js';
 import { BaseWorker } from './base.js';
 import { injectable, injectFromBase } from 'inversify';
 import { logger } from '../../../../utils/logger.js';
+import { sameIDs } from '../../../../utils/same-ids.js';
 const log = logger('TrackWorker');
 export class TrackUpdater {
     constructor(orm, audioModule, changes) {
@@ -23,18 +24,31 @@ export class TrackUpdater {
     }
     async updateTrackValues(track, filename) {
         const data = await this.audioModule.read(filename);
-        const tag = this.orm.Tag.createByScan(data, filename);
-        this.orm.Tag.persistLater(tag);
         const oldTag = await track.tag.get();
+        let tagChanged = true;
         if (oldTag) {
-            this.orm.Tag.removeLater(oldTag);
+            this.orm.Tag.applyScan(oldTag, data, filename);
+            tagChanged = this.orm.Tag.isChanged(oldTag);
+            if (tagChanged) {
+                this.orm.Tag.persistLater(oldTag);
+            }
         }
-        await track.tag.set(tag);
+        else {
+            const tag = this.orm.Tag.createByScan(data, filename);
+            this.orm.Tag.persistLater(tag);
+            await track.tag.set(tag);
+        }
+        const tag = oldTag ?? await track.tag.getOrFail();
         const genres = await this.findOrCreateGenres(tag);
         const ids = await track.genres.getIDs();
-        const removedGenreIDs = ids.filter(id => genres.every(g => g.id !== id));
-        this.changes.genres.updated.appendIDs(removedGenreIDs);
-        await track.genres.set(genres);
+        const nextIDs = genres.map(genre => genre.id);
+        const genresDiffer = !sameIDs(ids, nextIDs);
+        if (genresDiffer) {
+            const removedGenreIDs = ids.filter(id => !nextIDs.includes(id));
+            this.changes.genres.updated.appendIDs(removedGenreIDs);
+            await track.genres.set(genres);
+        }
+        return tagChanged || genresDiffer;
     }
     async findOrCreateGenres(tag) {
         const names = tag.genres ?? [];

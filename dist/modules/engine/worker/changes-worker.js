@@ -23,8 +23,8 @@ let ChangesWorker = ChangesWorker_1 = class ChangesWorker extends BaseWorker {
         const root = await orm.Root.findOneOrFailByID(rootID);
         return { root, orm, changes: new Changes() };
     }
-    async finish(orm, changes, root) {
-        const metaMerger = new MetaMerger(orm, changes, root.id);
+    async finish(orm, changes, root, force = false) {
+        const metaMerger = new MetaMerger(orm, changes, root.id, force);
         await metaMerger.mergeMeta();
         await ChangesWorker_1.mergeDependendRemovals(orm, changes);
         await ChangesWorker_1.mergeRemovals(orm, changes);

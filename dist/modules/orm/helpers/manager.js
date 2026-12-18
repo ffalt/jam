@@ -346,6 +346,11 @@ export class EntityManager {
     hasChanges() {
         return this.changeSet.length > 0;
     }
+    isChanged(entity) {
+        const managed = entity;
+        mapManagedToSource(managed);
+        return managed._source.changed() !== false;
+    }
     changesCount() {
         return this.changeSet.length;
     }

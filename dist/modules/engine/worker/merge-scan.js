@@ -5,16 +5,20 @@ import { logger } from '../../../utils/logger.js';
 import { MatchNodeMetaStats } from './meta-stats.js';
 import { QHelper } from '../../orm/index.js';
 import { isExtraFolder } from '../../../utils/foldertype.js';
+import { sameIDs } from '../../../utils/same-ids.js';
 const log = logger('IO.MergeScan');
 export class WorkerMergeScan {
-    constructor(orm, strategy, changes) {
+    constructor(orm, strategy, changes, force = false) {
         this.orm = orm;
         this.strategy = strategy;
         this.changes = changes;
+        this.force = force;
+        this.changedCollections = new Set();
     }
     async merge(mergeRoot) {
         this.markChangedParents(mergeRoot);
         await this.mergeNode(mergeRoot);
+        await this.persistFolderChanges(mergeRoot);
         if (!this.orm.em.hasChanges()) {
             return;
         }
@@ -137,7 +141,10 @@ export class WorkerMergeScan {
         const genres = genreNames.length > 0 ?
             (await this.orm.Genre.find({ where: { name: QHelper.inOrEqual(genreNames) } })) :
             [];
-        await folder.genres.set(genres);
+        const genresDiffer = !sameIDs(await folder.genres.getIDs(), genres.map(genre => genre.id));
+        if (genresDiffer) {
+            await folder.genres.set(genres);
+        }
         WorkerMergeScan.setFolderType(node, folder.folderType);
         if (folder.folderType === FolderType.multialbum) {
             WorkerMergeScan.markMultiAlbumChildDirs(node);
@@ -147,13 +154,28 @@ export class WorkerMergeScan {
                 WorkerMergeScan.markArtistChildDirs(child);
             }
         }
+        if (genresDiffer) {
+            this.changedCollections.add(folder.id);
+        }
+    }
+    async persistFolderChanges(node) {
+        for (const child of node.children) {
+            await this.persistFolderChanges(child);
+        }
+        const folder = node.folder;
+        if (!this.changedCollections.has(folder.id) && !this.orm.Folder.isChanged(folder)) {
+            return;
+        }
         this.orm.Folder.persistLater(folder);
+        if (!this.changes.folders.added.hasID(folder.id) && !this.changes.folders.removed.hasID(folder.id)) {
+            this.changes.folders.updated.addID(folder.id);
+        }
     }
     async mergeNode(node) {
         for (const child of node.children) {
             await this.mergeNode(child);
         }
-        if (node.changed) {
+        if (this.force || node.changed) {
             await this.buildFolderMeta(node);
         }
     }
@@ -164,9 +186,6 @@ export class WorkerMergeScan {
             if (child.changed) {
                 changed = true;
             }
-        }
-        if (changed && !this.changes.folders.added.hasID(node.folder.id) && !this.changes.folders.removed.hasID(node.folder.id)) {
-            this.changes.folders.updated.addID(node.folder.id);
         }
         node.changed = changed;
     }

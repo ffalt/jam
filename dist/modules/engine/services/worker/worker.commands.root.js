@@ -10,7 +10,7 @@ export class WorkerCommandsRoot {
     async refreshMeta(parameters) {
         const { root, orm, changes } = await this.owner.changes.start(parameters.rootID);
         await this.owner.rootWorker.refreshMeta(orm, root, changes);
-        return this.owner.changes.finish(orm, changes, root);
+        return this.owner.changes.finish(orm, changes, root, true);
     }
     async update(parameters) {
         const { root, orm, changes } = await this.owner.changes.start(parameters.rootID);
