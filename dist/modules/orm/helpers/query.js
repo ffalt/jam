@@ -83,7 +83,7 @@ export const QHelper = {
                 attributes,
                 where: result.length === 1 ? result.at(0) : { [Op.and]: result }
             };
-        }).filter(q => !!q);
+        }).filter(Boolean);
     },
     buildQuery(list) {
         if (!list || list.length === 0) {

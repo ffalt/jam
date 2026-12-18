@@ -126,7 +126,7 @@ export function flacToRawTagBase(builder, simple) {
 export function flacToRawTagChapters(builder, simple) {
     const pad = '000';
     let nr = 1;
-    let id = `CHAPTER${pad.slice(0, Math.max(0, pad.length - nr.toString().length))}${nr.toString()}`;
+    let id = `CHAPTER${pad.slice(0, Math.max(0, pad.length - String(nr).length))}${String(nr)}`;
     let value = simple[id];
     while (value) {
         const chapterTime = parseDateToTimestamp(value);
@@ -137,7 +137,7 @@ export function flacToRawTagChapters(builder, simple) {
         subframeBuilder.title(chapterName).website(chapterURL);
         builder.chapter(chapterID, chapterTime, chapterTime, 0, 0, subframeBuilder.buildFrames());
         nr++;
-        id = `CHAPTER${pad.slice(0, Math.max(0, pad.length - nr.toString().length))}${nr.toString()}`;
+        id = `CHAPTER${pad.slice(0, Math.max(0, pad.length - String(nr).length))}${String(nr)}`;
         value = simple[id];
     }
 }
@@ -201,7 +201,7 @@ export function trackTagToRawTag(tag) {
         .genre(tag.genres ? tag.genres.join(' / ') : undefined)
         .track(tag.trackNr, tag.trackTotal)
         .disc(tag.disc, tag.discTotal)
-        .date(tag.year ? tag.year.toString() : undefined);
+        .date(tag.year ? String(tag.year) : undefined);
     return { version: 4, frames: builder.rawBuilder.build() };
 }
 function rawFrameToID3v2(frame) {

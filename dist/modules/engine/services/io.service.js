@@ -108,7 +108,7 @@ let IoService = IoService_1 = class IoService {
     }
     generateRequestID() {
         this.nextID += 1;
-        return this.nextID.toString();
+        return String(this.nextID);
     }
     addRequest(req) {
         this.queue.push(req);

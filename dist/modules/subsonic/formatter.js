@@ -211,12 +211,12 @@ export class SubsonicFormatter {
         this.packImageInfo(info, result);
         return result;
     }
-    static packArtistInfo2(info, similar) {
+    static packArtistInfo2(info, similar = []) {
         const result = {
             biography: info.bio ? info.bio.content : undefined,
             musicBrainzId: info.mbid,
             lastFmUrl: info.url,
-            similarArtist: similar ?? []
+            similarArtist: similar
         };
         this.packImageInfo(info, result);
         return result;
@@ -304,13 +304,13 @@ export class SubsonicFormatter {
             starred: this.formatSubSonicDate(state?.faved)
         };
     }
-    static async packPodcast(podcast, status) {
+    static async packPodcast(podcast, status = podcast.status) {
         return {
             id: podcast.id,
             url: podcast.url,
             errorMessage: podcast.errorMessage,
             title: podcast.title,
-            status: PodcastStatus[status ?? podcast.status],
+            status: PodcastStatus[status],
             description: podcast.description,
             coverArt: podcast.id,
             originalImageUrl: podcast.image

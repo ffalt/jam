@@ -93,7 +93,7 @@ const folderRules = [
                 if (trackCount !== folder.albumTrackCount) {
                     return {
                         details: [
-                            { reason: 'not equal', expected: folder.albumTrackCount.toString(), actual: trackCount.toString() }
+                            { reason: 'not equal', expected: String(folder.albumTrackCount), actual: String(trackCount) }
                         ]
                     };
                 }
@@ -118,7 +118,7 @@ const folderRules = [
                 return replaceFolderSystemChars(sanitizeName(s), '_').trim();
             }
             function getNiceAlbumFolderName() {
-                const year = folder.year ? folder.year.toString() : '';
+                const year = folder.year ? String(folder.year) : '';
                 const name = replaceFolderSystemChars(sanitizeName(folder.album ?? ''), '_');
                 const s = (year.length > 0 ? `[${replaceFolderSystemChars(year, '_')}] ` : '') + name;
                 return s.trim();

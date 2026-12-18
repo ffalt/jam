@@ -13,7 +13,7 @@ export class LiveTranscoderStream extends TranscoderStream {
         }
     }
     pipe(stream) {
-        log.info('Start transcode streaming', this.format, this.maxBitRate.toString());
+        log.info('Start transcode streaming', this.format, String(this.maxBitRate));
         stream.contentType(this.format);
         const proc = TranscoderStream.getTranscodeProc(this.filename, this.format, this.maxBitRate, this.timeOffset);
         proc

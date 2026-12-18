@@ -13,7 +13,7 @@ import { logger } from '../../../utils/logger.js';
 import { ConfigService } from '../../engine/services/config.service.js';
 import { ApolloMiddleware } from './apollo.middleware.js';
 import path from 'node:path';
-import RateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 const log = logger('Graphql');
 let GraphqlMiddleware = class GraphqlMiddleware {
     async playground() {
@@ -23,7 +23,7 @@ let GraphqlMiddleware = class GraphqlMiddleware {
     }
     async middleware(configService) {
         const graphql = express.Router();
-        graphql.use(RateLimit(configService.rateLimits.graphql));
+        graphql.use(rateLimit(configService.rateLimits.graphql));
         log.debug('registering graphql playground');
         graphql.use('/playground', await this.playground());
         log.debug('registering graphql api middleware');

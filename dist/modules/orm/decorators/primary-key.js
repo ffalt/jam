@@ -2,7 +2,7 @@ import { metadataStorage } from '../metadata/metadata-storage.js';
 import { SymbolKeysNotSupportedError } from 'type-graphql';
 import { ORM_ID } from '../definitions/orm-types.js';
 const defaultType = () => ORM_ID;
-export function PrimaryKey(type) {
+export function PrimaryKey(type = defaultType) {
     return (prototype, propertyKey, _) => {
         if (typeof propertyKey === 'symbol') {
             throw new SymbolKeysNotSupportedError();
@@ -10,7 +10,7 @@ export function PrimaryKey(type) {
         const opt = { primaryKey: true };
         metadataStorage().fields.push({
             name: propertyKey,
-            getType: type ?? defaultType,
+            getType: type,
             isRelation: false,
             typeOptions: opt,
             target: prototype.constructor

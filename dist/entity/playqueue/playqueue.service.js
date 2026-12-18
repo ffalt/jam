@@ -30,14 +30,14 @@ let PlayQueueService = PlayQueueService_1 = class PlayQueueService {
         }
         return queue;
     }
-    async set(orm, { mediaIDs }, user, client) {
+    async set(orm, { mediaIDs = [] }, user, client) {
         let queue = await orm.PlayQueue.findOne({ where: { user: user.id } });
         if (!queue) {
             queue = orm.PlayQueue.create({ changedBy: '' });
             await queue.user.set(user);
         }
         queue.changedBy = client;
-        const ids = mediaIDs ?? [];
+        const ids = mediaIDs;
         const mediaList = [];
         for (const id of ids) {
             const media = await orm.findInStreamTypes(id);
