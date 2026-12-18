@@ -53,32 +53,43 @@ let EngineService = EngineService_1 = class EngineService {
     resolveCachePaths() {
         return [
             this.config.getDataPath(['cache', 'waveforms']),
-            this.config.getDataPath(['cache', 'uploads']),
             this.config.getDataPath(['cache', 'images']),
-            this.config.getDataPath(['cache', 'transcode']),
+            this.config.getDataPath(['cache', 'transcode'])
+        ];
+    }
+    resolveDataPaths() {
+        return [
+            ...this.resolveCachePaths(),
+            this.config.getDataPath(['cache', 'uploads']),
             this.config.getDataPath(['images']),
             this.config.getDataPath(['podcasts'])
         ];
     }
     async checkRescan(orm) {
         const version = await this.settings.settingsVersion(orm);
-        const forceRescan = !!version && version !== JAMSERVE_VERSION;
-        if (forceRescan) {
+        const versionChanged = !!version && version !== JAMSERVE_VERSION;
+        if (versionChanged) {
             log.info(`Updating from version ${version || '-'}`);
+            await this.clearDerivedCaches();
         }
-        if (!(forceRescan || this.settings.settings.library.scanAtStart)) {
+        if (!(versionChanged || this.settings.settings.library.scanAtStart)) {
             return;
         }
         log.info('Starting rescan');
-        this.io.root.startUpRefresh(orm, forceRescan)
+        this.io.root.startUpRefresh(orm, versionChanged)
             .then(requests => {
-            if (forceRescan) {
+            if (versionChanged) {
                 this.saveVersionAfterRescan(orm, requests);
             }
         })
             .catch((error) => {
             log.error(error, 'Error on startup scanning');
         });
+    }
+    async clearDerivedCaches() {
+        for (const cachePath of this.resolveCachePaths()) {
+            await fse.emptyDir(cachePath);
+        }
     }
     saveVersionAfterRescan(orm, requests) {
         if (requests.length === 0) {
@@ -103,7 +114,7 @@ let EngineService = EngineService_1 = class EngineService {
     }
     async checkDataPaths() {
         await fse.ensureDir(path.resolve(this.config.env.paths.data));
-        const paths = this.resolveCachePaths();
+        const paths = this.resolveDataPaths();
         for (const p of paths) {
             await fse.ensureDir(p);
         }

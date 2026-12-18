@@ -50,7 +50,7 @@ export class MetaMergerCache {
         }
         return series ?? undefined;
     }
-    async findOrCreateSeries(trackInfo, artist, album) {
+    async findOrCreateSeries(trackInfo, artist) {
         let series = await this.findSeriesInCache(trackInfo, artist.id);
         if (series) {
             return series;
@@ -63,7 +63,6 @@ export class MetaMergerCache {
             series = await this.buildSeries(trackInfo, artist);
             this.changes.series.added.add(series);
         }
-        await series.albums.add(album);
         this.seriesCache.push({ series, artist });
         return series;
     }

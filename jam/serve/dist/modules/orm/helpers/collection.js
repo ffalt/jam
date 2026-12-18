@@ -27,12 +27,18 @@ export class Collection {
     }
     clear() {
         this.list = undefined;
+        this.itemIDs = undefined;
         this.itemCount = undefined;
         this.changeSet = undefined;
     }
     async getIDs(options) {
         const list = await this.getItems(options);
         return list.map(item => item.id);
+    }
+    async hasID(id) {
+        const items = await this.getItems();
+        this.itemIDs ?? (this.itemIDs = new Set(items.map(item => item.id)));
+        return this.itemIDs.has(id);
     }
     async getItems(options) {
         if (this.list) {
@@ -60,9 +66,11 @@ export class Collection {
     }
     async set(items) {
         this.changeSet = { set: items };
-        if (this.list) {
-            this.list = items;
+        if (!this.list) {
+            return;
         }
+        this.list = items;
+        this.itemIDs = undefined;
     }
     getFuncName(mode, plural) {
         return `${mode}${capitalize(this.field.name)}ORM${plural ? 's' : ''}`;
@@ -93,9 +101,11 @@ export class Collection {
             return;
         }
         this.changeSet.add.push(item);
-        if (this.list) {
-            this.list.push(item);
+        if (!this.list) {
+            return;
         }
+        this.list.push(item);
+        this.itemIDs?.add(item.id);
     }
     getOrderOptions() {
         const order = this.field.typeOptions.order;

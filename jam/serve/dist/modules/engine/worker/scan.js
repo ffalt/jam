@@ -26,11 +26,12 @@ export class ObjLoadTrackMatch {
     }
 }
 export class WorkerScan {
-    constructor(orm, rootID, audioModule, imageModule, changes) {
+    constructor(orm, rootID, audioModule, imageModule, changes, force = false) {
         this.orm = orm;
         this.rootID = rootID;
         this.imageModule = imageModule;
         this.changes = changes;
+        this.force = force;
         this.childFolders = new Map();
         this.folderTracks = new Map();
         this.folderArtworks = new Map();
@@ -87,9 +88,12 @@ export class WorkerScan {
         track.fileSize = file.size;
         track.statCreated = file.ctime;
         track.statModified = file.mtime;
-        await this.trackUpdater.updateTrackValues(track, file.path);
-        this.orm.Track.persistLater(track);
-        return WorkerScan.buildTrackMatch(track);
+        const tagChanged = await this.trackUpdater.updateTrackValues(track, file.path);
+        const changed = tagChanged || this.orm.Track.isChanged(track);
+        if (changed) {
+            this.orm.Track.persistLater(track);
+        }
+        return { match: await WorkerScan.buildTrackMatch(track), changed };
     }
     async buildTrack(file, parent) {
         log.info('New Track', file.path);
@@ -101,15 +105,19 @@ export class WorkerScan {
         await track.folder.set(parent);
         await track.root.set(this.root);
         this.changes.tracks.added.add(track);
-        return await this.setTrackValues(file, track);
+        return (await this.setTrackValues(file, track)).match;
     }
     async updateTrack(file, track) {
         if (this.changes.tracks.removed.has(track)) {
             return;
         }
+        const result = await this.setTrackValues(file, track);
+        if (!result.changed) {
+            return result.match;
+        }
         log.info('Updating Track', file.path);
         this.changes.tracks.updated.add(track);
-        return await this.setTrackValues(file, track);
+        return result.match;
     }
     async buildFolder(dir, parent) {
         log.info('New Folder', dir.path);
@@ -274,7 +282,8 @@ export class WorkerScan {
             return;
         }
         scanTracks.delete(filename);
-        if (this.changes.tracks.updated.has(track) ||
+        if (this.force ||
+            this.changes.tracks.updated.has(track) ||
             scanTrack.size !== track.fileSize ||
             !isSameDate(scanTrack.ctime, track.statCreated) ||
             !isSameDate(scanTrack.mtime, track.statModified)) {
@@ -282,7 +291,7 @@ export class WorkerScan {
             if (t) {
                 result.tracks.push(new ObjTrackMatch(t));
             }
-            result.changed = true;
+            result.changed || (result.changed = this.changes.tracks.updated.has(track));
         }
         else {
             result.tracks.push(new ObjLoadTrackMatch(track));
