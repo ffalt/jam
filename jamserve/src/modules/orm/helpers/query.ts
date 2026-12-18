@@ -100,7 +100,7 @@ export const QHelper = {
 				attributes,
 				where: result.length === 1 ? result.at(0) : { [Op.and]: result }
 			};
-		}).filter(q => !!q) as Array<Includeable>;
+		}).filter(Boolean) as Array<Includeable>;
 	},
 
 	buildQuery<Entity>(list?: Array<WhereOptions<Entity>>): FindOptions<Entity> {

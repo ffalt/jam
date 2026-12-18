@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import fse from 'fs-extra';
 import path from 'node:path';
-import { addLyricsHeader, durationToSeconds, lyricsFromText, lyricsSidecarCandidates, readLyricsSidecar, readLyricsSidecarSources, writeLyricsSidecar } from '../../../src/modules/audio/lyrics-file.js';
+import { addLyricsHeader, BYTE_ORDER_MARK, durationToSeconds, lyricsFromText, lyricsSidecarCandidates, readLyricsSidecar, readLyricsSidecarSources, writeLyricsSidecar } from '../../../src/modules/audio/lyrics-file.js';
 
 const testPath = path.resolve('./local/__tests__/lyrics-file/');
 const audioFile = path.join(testPath, 'Artist - Song.mp3');
@@ -42,7 +42,7 @@ describe('lyrics sidecar files', () => {
 		});
 
 		test('strips a byte order mark', () => {
-			expect(lyricsFromText('\u{FEFF}first line', 'file')?.lyrics).toBe('first line');
+			expect(lyricsFromText(`${BYTE_ORDER_MARK}first line`, 'file')?.lyrics).toBe('first line');
 		});
 
 		test('returns nothing for empty content', () => {
@@ -182,7 +182,7 @@ describe('lyrics sidecar files', () => {
 		});
 
 		test('reads a file that starts with a byte order mark', async () => {
-			await fse.writeFile(path.join(testPath, 'Artist - Song.lrc'), `\u{FEFF}[by:lrclib]\n${lrc}`);
+			await fse.writeFile(path.join(testPath, 'Artist - Song.lrc'), `${BYTE_ORDER_MARK}[by:lrclib]\n${lrc}`);
 			expect((await readLyricsSidecarSources(audioFile)).at(0)?.source).toBe('lrclib');
 		});
 	});

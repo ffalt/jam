@@ -7,7 +7,7 @@ import { TypeValueThunk } from '../../deco/definitions/types.js';
 const defaultType = () => ORM_ID;
 
 export function PrimaryKey(type?: TypeValueThunk): MethodAndPropertyDecorator;
-export function PrimaryKey(type?: TypeValueThunk): MethodDecorator | PropertyDecorator {
+export function PrimaryKey(type: TypeValueThunk = defaultType): MethodDecorator | PropertyDecorator {
 	return (prototype, propertyKey, _) => {
 		if (typeof propertyKey === 'symbol') {
 			throw new SymbolKeysNotSupportedError();
@@ -15,7 +15,7 @@ export function PrimaryKey(type?: TypeValueThunk): MethodDecorator | PropertyDec
 		const opt: PrimaryFieldOptions = { primaryKey: true };
 		metadataStorage().fields.push({
 			name: propertyKey,
-			getType: type ?? defaultType,
+			getType: type,
 			isRelation: false,
 			typeOptions: opt,
 			target: prototype.constructor

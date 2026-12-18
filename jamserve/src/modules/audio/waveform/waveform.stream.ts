@@ -24,9 +24,9 @@ export class WaveformStream extends Transform {
 	_samples = 0;
 	_total = 0;
 
-	constructor(atSamplesPerPixel?: number, atSampleRate: number = 44_100) {
+	constructor(atSamplesPerPixel: number = 256, atSampleRate: number = 44_100) {
 		super({ writableObjectMode: false, readableObjectMode: true, highWaterMark: 1024 });
-		this._samplesPerPixel = atSamplesPerPixel ?? 256;
+		this._samplesPerPixel = atSamplesPerPixel;
 		this._sampleRate = atSampleRate;
 		const options: FfmpegCommandOptions = {
 			source: this._buffer as Readable

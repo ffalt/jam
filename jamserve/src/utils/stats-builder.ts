@@ -69,7 +69,7 @@ export class MetaStatBuilder {
 			return;
 		}
 
-		const slug = value.toString();
+		const slug = String(value);
 		this.stats[name] ??= {};
 		const stat = this.stats[name];
 		stat[slug] ??= { count: 0, val: value };

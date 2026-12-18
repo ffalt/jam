@@ -173,8 +173,8 @@ export class ImageService {
 		return (await this.getObjImageByType(orm, o, type, size, format)) ?? (await this.paintImage(o, type, size, format));
 	}
 
-	async paintImage(obj: Base, type: DBObjectType, size?: number, format?: string): Promise<ApiBinaryResult> {
+	async paintImage(obj: Base, type: DBObjectType, size: number = 128, format?: string): Promise<ApiBinaryResult> {
 		const s = await ImageService.getCoverArtText(obj, type);
-		return this.imageModule.paint(s, size ?? 128, format);
+		return this.imageModule.paint(s, size, format);
 	}
 }

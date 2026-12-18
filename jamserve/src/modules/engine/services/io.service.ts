@@ -125,7 +125,7 @@ export class IoService {
 
 	generateRequestID(): string {
 		this.nextID += 1;
-		return this.nextID.toString();
+		return String(this.nextID);
 	}
 
 	addRequest<T extends WorkerRequestParameters>(req: IoRequest<T>): AdminChangeQueueInfo {

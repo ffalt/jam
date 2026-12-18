@@ -52,7 +52,7 @@ export class ChangesWorker extends BaseWorker {
 		}
 		const imageIDs = imageCleanIds.ids();
 		if (imageIDs.length > 0) {
-			log.debug('Cleaning Image Cache IDs:', imageIDs.length.toString());
+			log.debug('Cleaning Image Cache IDs:', String(imageIDs.length));
 			await this.imageModule.clearImageCacheByIDs(imageIDs);
 		}
 
@@ -65,7 +65,7 @@ export class ChangesWorker extends BaseWorker {
 			return;
 		}
 
-		log.debug('Cleaning Audio Cache IDs:', trackIDs.length.toString());
+		log.debug('Cleaning Audio Cache IDs:', String(trackIDs.length));
 		await this.audioModule.clearCacheByIDs(trackIDs);
 	}
 
@@ -160,7 +160,7 @@ export class ChangesWorker extends BaseWorker {
 	private logChanges(changes: Changes): void {
 		function logChange(name: string, list: IdSet<any>): void {
 			if (list.size > 0) {
-				log.info(name, list.size.toString());
+				log.info(name, String(list.size));
 			}
 		}
 

@@ -10,9 +10,9 @@ import { SubsonicResponse } from './model/subsonic-rest-data.js';
 export class ApiResponder extends ApiBaseResponder {
 	private readonly allowedOrigins: Array<string>;
 
-	constructor(allowedOrigins?: Array<string>) {
+	constructor(allowedOrigins: Array<string> = []) {
 		super();
-		this.allowedOrigins = allowedOrigins ?? [];
+		this.allowedOrigins = allowedOrigins;
 	}
 
 	private setSubsonicCors(req: express.Request, res: express.Response): void {

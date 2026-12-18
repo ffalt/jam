@@ -40,7 +40,7 @@ export function formatLyricsTimestamp(timestamp: number): string {
 	const minutes = Math.floor(total / 60_000);
 	const seconds = Math.floor((total % 60_000) / 1000);
 	const hundredths = Math.floor((total % 1000) / 10);
-	return `[${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${hundredths.toString().padStart(2, '0')}]`;
+	return `[${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(hundredths).padStart(2, '0')}]`;
 }
 
 export function hasLyricsTimestamps(text: string): boolean {
@@ -93,8 +93,8 @@ export function parseLyrics(text: string): ParsedLyrics {
 	return { tags, lines };
 }
 
-export function buildLyrics(lines: Array<LyricsLine>, tags?: LyricsTags): string {
-	const result = Object.entries(tags ?? {})
+export function buildLyrics(lines: Array<LyricsLine>, tags: LyricsTags = {}): string {
+	const result = Object.entries(tags)
 		.filter(([, value]) => value)
 		.map(([key, value]) => `[${key}:${value}]`);
 	for (const line of lines) {

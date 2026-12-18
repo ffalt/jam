@@ -36,8 +36,7 @@ export class WaveformService {
 	@inject(AudioModule)
 	private readonly audioModule!: AudioModule;
 
-	async getWaveform(obj: Base, objType: DBObjectType, format?: WaveformFormatType, width?: number): Promise<WaveformResult> {
-		format ??= (WaveformDefaultFormat);
+	async getWaveform(obj: Base, objType: DBObjectType, format: WaveformFormatType = WaveformDefaultFormat, width?: number): Promise<WaveformResult> {
 		switch (objType) {
 			case DBObjectType.track: {
 				return this.getTrackWaveform(obj as Track, format, width);

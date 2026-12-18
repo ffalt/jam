@@ -7,7 +7,7 @@ import { buildAngularClientZip } from '../../rest/builder/angular.js';
 import { buildAxiosClientZip } from '../../rest/builder/axios.js';
 import { ApiResponder } from '../../rest/response.js';
 import { buildSubsonicOpenApi } from '../../subsonic/builder/openapi.js';
-import RateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { ConfigService } from '../../engine/services/config.service.js';
 
 @injectable()
@@ -28,7 +28,7 @@ export class DocsMiddleware {
 	middleware(configService: ConfigService): express.Router {
 		const api = express.Router();
 
-		api.use(RateLimit(configService.rateLimits.docs));
+		api.use(rateLimit(configService.rateLimits.docs));
 
 		const subsonicEntry = path.resolve('./static/api-docs/subsonic.html');
 		const jamEntry = path.resolve('./static/api-docs/jam.html');

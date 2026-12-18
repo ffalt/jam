@@ -34,14 +34,14 @@ export class PlayQueueService {
 		return queue;
 	}
 
-	async set(orm: Orm, { mediaIDs }: PlayQueueSetParameters, user: User, client: string): Promise<void> {
+	async set(orm: Orm, { mediaIDs = [] }: PlayQueueSetParameters, user: User, client: string): Promise<void> {
 		let queue = await orm.PlayQueue.findOne({ where: { user: user.id } });
 		if (!queue) {
 			queue = orm.PlayQueue.create({ changedBy: '' });
 			await queue.user.set(user);
 		}
 		queue.changedBy = client;
-		const ids = mediaIDs ?? [];
+		const ids = mediaIDs;
 		const mediaList = [];
 		for (const id of ids) {
 			const media = await orm.findInStreamTypes(id);

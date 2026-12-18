@@ -48,7 +48,7 @@ export abstract class ApiBaseResponder {
 			data.pipe.pipe(res);
 		} else if (data.buffer) {
 			res.set('Content-Type', data.buffer.contentType);
-			res.set('Content-Length', data.buffer.buffer.length.toString());
+			res.set('Content-Length', String(data.buffer.buffer.length));
 			res.status(200).send(data.buffer.buffer);
 		} else if (data.file) {
 			const name = sanitizeFilename(data.file.name || path.basename(data.file.filename));

@@ -427,12 +427,12 @@ export class SubsonicFormatter {
 		return result;
 	}
 
-	static packArtistInfo2(info: LastFM.Artist, similar?: Array<SubsonicArtistID3>): SubsonicArtistInfo2 {
+	static packArtistInfo2(info: LastFM.Artist, similar: Array<SubsonicArtistID3> = []): SubsonicArtistInfo2 {
 		const result: SubsonicArtistInfo2 = {
 			biography: info.bio ? info.bio.content : undefined,
 			musicBrainzId: info.mbid,
 			lastFmUrl: info.url,
-			similarArtist: similar ?? []
+			similarArtist: similar
 		};
 		this.packImageInfo(info, result);
 		return result;
@@ -587,13 +587,13 @@ export class SubsonicFormatter {
 		};
 	}
 
-	static async packPodcast(podcast: Podcast, status?: PodcastStatus): Promise<SubsonicPodcastChannel> {
+	static async packPodcast(podcast: Podcast, status: PodcastStatus = podcast.status): Promise<SubsonicPodcastChannel> {
 		return {
 			id: podcast.id,
 			url: podcast.url,
 			errorMessage: podcast.errorMessage,
 			title: podcast.title,
-			status: PodcastStatus[status ?? podcast.status],
+			status: PodcastStatus[status],
 			description: podcast.description,
 			coverArt: podcast.id,
 			originalImageUrl: podcast.image
