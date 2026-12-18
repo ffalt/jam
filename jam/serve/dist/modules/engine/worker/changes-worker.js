@@ -51,7 +51,7 @@ let ChangesWorker = ChangesWorker_1 = class ChangesWorker extends BaseWorker {
         }
         const imageIDs = imageCleanIds.ids();
         if (imageIDs.length > 0) {
-            log.debug('Cleaning Image Cache IDs:', imageIDs.length.toString());
+            log.debug('Cleaning Image Cache IDs:', String(imageIDs.length));
             await this.imageModule.clearImageCacheByIDs(imageIDs);
         }
         const trackCleanIds = new IdSet();
@@ -61,7 +61,7 @@ let ChangesWorker = ChangesWorker_1 = class ChangesWorker extends BaseWorker {
         if (trackIDs.length === 0) {
             return;
         }
-        log.debug('Cleaning Audio Cache IDs:', trackIDs.length.toString());
+        log.debug('Cleaning Audio Cache IDs:', String(trackIDs.length));
         await this.audioModule.clearCacheByIDs(trackIDs);
     }
     static async mergeDependendRemovals(orm, changes) {
@@ -149,7 +149,7 @@ let ChangesWorker = ChangesWorker_1 = class ChangesWorker extends BaseWorker {
     logChanges(changes) {
         function logChange(name, list) {
             if (list.size > 0) {
-                log.info(name, list.size.toString());
+                log.info(name, String(list.size));
             }
         }
         function logChangeSet(name, set) {

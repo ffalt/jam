@@ -3,9 +3,9 @@ import { ApiBaseResponder } from '../deco/express/express-responder.js';
 import { SubsonicFormatter } from './formatter.js';
 import { errorNumberCode, errorToString } from '../../utils/error.js';
 export class ApiResponder extends ApiBaseResponder {
-    constructor(allowedOrigins) {
+    constructor(allowedOrigins = []) {
         super();
-        this.allowedOrigins = allowedOrigins ?? [];
+        this.allowedOrigins = allowedOrigins;
     }
     setSubsonicCors(req, res) {
         const origin = req.headers.origin;

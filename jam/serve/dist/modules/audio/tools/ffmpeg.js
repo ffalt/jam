@@ -134,7 +134,7 @@ export class FfmpegCommand extends EventTarget {
         let stdinPipe = false;
         let stdoutPipe = false;
         if (this.inputSeek !== undefined && this.inputSeek > 0) {
-            arguments_.push('-ss', this.inputSeek.toString());
+            arguments_.push('-ss', String(this.inputSeek));
         }
         if (typeof this.source === 'string' && this.source.length > 0) {
             arguments_.push('-i', this.source);
@@ -160,7 +160,7 @@ export class FfmpegCommand extends EventTarget {
             }
         }
         if (this.outputFile) {
-            arguments_.push(this.outputFile);
+            arguments_.push('-y', this.outputFile);
         }
         else {
             arguments_.push('pipe:1');

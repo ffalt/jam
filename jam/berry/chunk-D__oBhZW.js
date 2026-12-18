@@ -1,0 +1,1 @@
+import{vr as Tr}from"./main-R23FIKAX.js";var s=(()=>{class t{transform(i){return i===void 0||i.length===0?``:i.map(r=>r.name+(r.joinphrase||` `)).join(``).trim()}static{this.ɵfac=function(r){return new(r||t)}}static{this.ɵpipe=Tr({name:`mbArtistCredits`,type:t,pure:!0})}}return t})();export{s as t};

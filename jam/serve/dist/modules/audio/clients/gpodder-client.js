@@ -38,7 +38,7 @@ export class GpodderClient extends WebserviceClient {
         const url = `${config.mygpo.baseurl}api/2/tags/${amount}.json`;
         log.info('requesting', url);
         return ((await this.getJson(url)) ?? [])
-            .filter(d => !!d.tag);
+            .filter(d => d.tag);
     }
     async byTag(tag, amount) {
         const config = await this.validateClientConfig();

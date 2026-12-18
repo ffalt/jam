@@ -56,7 +56,7 @@ export class MetaStatBuilder {
         if (value === undefined || value === null) {
             return;
         }
-        const slug = value.toString();
+        const slug = String(value);
         (_a = this.stats)[name] ?? (_a[name] = {});
         const stat = this.stats[name];
         stat[slug] ?? (stat[slug] = { count: 0, val: value });

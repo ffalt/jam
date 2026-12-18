@@ -1,13 +1,13 @@
 import path from 'node:path';
 import express from 'express';
 import { buildCSPMiddleware, CSP } from './csp.middleware.js';
-import RateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 const HASHED_ASSET = /-[A-Za-z0-9_-]{8}\.(?:js|mjs|css|woff2?|ttf|eot|svg)$/;
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 const REVALIDATE_CACHE = 'no-cache';
 export function staticMiddleware(configService) {
     const router = express.Router();
-    router.use(RateLimit(configService.rateLimits.frontend));
+    router.use(rateLimit(configService.rateLimits.frontend));
     router.use(buildCSPMiddleware({
         defaultSrc: [CSP.self],
         styleSrc: [CSP.self, CSP.unsafeInline],

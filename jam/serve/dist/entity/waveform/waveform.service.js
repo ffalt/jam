@@ -17,8 +17,7 @@ import { genericError, invalidParameterError } from '../../modules/deco/express/
 const log = logger('Waveform');
 export const WaveformDefaultFormat = WaveformFormatType.svg;
 let WaveformService = class WaveformService {
-    async getWaveform(obj, objType, format, width) {
-        format ?? (format = WaveformDefaultFormat);
+    async getWaveform(obj, objType, format = WaveformDefaultFormat, width) {
         switch (objType) {
             case DBObjectType.track: {
                 return this.getTrackWaveform(obj, format, width);

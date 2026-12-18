@@ -4,6 +4,7 @@ import { buildLyrics, hasLyricsTimestamps, parseLyrics, plainLyrics } from '../.
 import { basenameStripExtension } from '../../utils/fs-utils.js';
 import { logger } from '../../utils/logger.js';
 const log = logger('Lyrics:File');
+export const BYTE_ORDER_MARK = '\u{FEFF}';
 export const LyricsSyncedExtensions = ['.lrc', '.elrc'];
 export const LyricsPlainExtensions = ['.txt'];
 export function durationToSeconds(milliseconds) {
@@ -31,7 +32,7 @@ export async function readLyricsSidecarSources(filename) {
         }
         try {
             const raw = await fse.readFile(candidate, 'utf8');
-            const content = raw.startsWith('\u{FEFF}') ? raw.slice(1) : raw;
+            const content = raw.startsWith(BYTE_ORDER_MARK) ? raw.slice(1) : raw;
             const { tags } = parseLyrics(content);
             result.push({
                 name: path.basename(candidate),
@@ -47,7 +48,7 @@ export async function readLyricsSidecarSources(filename) {
     return result;
 }
 export function lyricsFromText(text, source) {
-    const content = (text.startsWith('\u{FEFF}') ? text.slice(1) : text).trim();
+    const content = (text.startsWith(BYTE_ORDER_MARK) ? text.slice(1) : text).trim();
     if (!content) {
         return;
     }
@@ -80,7 +81,7 @@ function formatLength(duration) {
     const total = Math.round(duration);
     const minutes = Math.floor(total / 60);
     const seconds = total % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 export function addLyricsHeader(content, info, source) {
     const parsed = parseLyrics(content);
