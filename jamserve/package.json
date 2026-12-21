@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "node dist/index.js",
-    "develop": "tsc-watch --onSuccess \"node ./dist/index.js\"",
+    "develop": "node develop.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "build": "tsc",
@@ -90,7 +90,6 @@
     "sharp": "0.35.6",
     "shuffle-seed": "1.1.6",
     "sqlite3": "6.0.1",
-    "tmp": "0.2.7",
     "tar": "8.1.12",
     "tiny-async-pool": "2.1.0",
     "triple-beam": "1.4.1",
@@ -149,7 +148,6 @@
     "tmp": "0.2.7",
     "ts-jest": "29.4.15",
     "ts-node": "10.9.2",
-    "tsc-watch": "7.2.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "uuid": "14.0.3"
