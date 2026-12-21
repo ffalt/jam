@@ -3,5 +3,6 @@ export interface Auth {
 	username: string;
 	session: boolean;
 	token?: string;
+	refreshToken?: string;
 	version?: string;
 }

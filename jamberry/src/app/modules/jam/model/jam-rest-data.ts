@@ -2399,6 +2399,8 @@ export declare namespace Jam {
 		allowedCookieDomains?: Array<string>;
 		// JSON Web Token
 		jwt?: string;
+		// Refresh Token to renew the JSON Web Token
+		refreshToken?: string;
 		// User of this session
 		user?: SessionUser;
 	}

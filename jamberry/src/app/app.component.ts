@@ -11,6 +11,8 @@ import { PlayerService } from '@core/services/player/player.service';
 import { QueueService } from '@core/services/queue/queue.service';
 import { AppService } from '@core/services/app/app.service';
 import { SettingsStoreService } from '@core/services/settings-store/settings-store.service';
+import { UserStorageService } from '@core/services/userstorage/userstorage.service';
+import { pairwise } from 'rxjs';
 import { HeaderComponent } from './lib/header/components/header/header.component';
 import { PlayerBarComponent } from './lib/player/components/player-bar/player-bar.component';
 import { MainTabsService } from './lib/main-tabs/services/main-tabs.service';
@@ -44,6 +46,7 @@ export class AppComponent implements OnInit {
 	private readonly settingsStore = inject(SettingsStoreService);
 	private readonly themeService = inject(ThemeService);
 	private readonly injector = inject(Injector);
+	private readonly userStorage = inject(UserStorageService);
 
 	constructor() {
 		this.lifeRef.onDestroy(() => {
@@ -65,6 +68,11 @@ export class AppComponent implements OnInit {
 			.pipe(takeUntilDestroyed(this.lifeRef))
 			.subscribe(() => {
 				this.setTheme();
+			});
+		this.userStorage.userChange
+			.pipe(pairwise(), takeUntilDestroyed(this.lifeRef))
+			.subscribe(([previous, current]) => {
+				this.redirectOnSessionLoss(!!previous && !current);
 			});
 		if (!this.auth.loaded) {
 			this.auth.load().catch((error: unknown) => {
@@ -106,6 +114,17 @@ export class AppComponent implements OnInit {
 	resize(): void {
 		this.determinateScreen();
 		this.tabService.switchToMain();
+	}
+
+	private redirectOnSessionLoss(lost: boolean): void {
+		const url = this.router.url;
+		if (!lost || url.startsWith('/login') || url.startsWith('/logout')) {
+			return;
+		}
+		this.router.navigate(['/login'], { queryParams: { returnUrl: url } })
+			.catch((error: unknown) => {
+				console.error(error);
+			});
 	}
 
 	private determinateScreen(): void {

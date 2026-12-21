@@ -1638,6 +1638,11 @@ export declare namespace JamParameters {
 		tag: unknown;
 	}
 
+	export interface RefreshParameters {
+		// Refresh Token
+		refreshToken: string;
+	}
+
 	export interface RootFilterParameters {
 		// filter by Search Query
 		query?: string;

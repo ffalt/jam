@@ -33,6 +33,9 @@ export class ApiResponder extends ApiBaseResponder {
 	}
 
 	sendErrorMsg(_req: express.Request, res: express.Response, code: number, message: string): void {
+		if (res.headersSent) {
+			return;
+		}
 		res.status(code).json({ error: message });
 	}
 }

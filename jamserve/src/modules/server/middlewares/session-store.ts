@@ -36,24 +36,21 @@ export class ExpressSessionStore extends Store implements SessionNotifyEventObje
 		}
 	}
 
-	private static expired(data: SessionData): boolean {
-		// eslint-disable-next-line @typescript-eslint/no-deprecated
-		const expires = data.cookie.expires;
-		if (!expires) return false; // no expiry = session-lifetime cookie
-		return expires.valueOf() < Date.now();
-	}
-
 	private async _get(sid: string): Promise<SessionData | undefined> {
 		const result = this.cache.get(sid);
 		if (result) {
-			if (ExpressSessionStore.expired(result)) {
-				await this.sessionService.remove(sid);
+			if (this.sessionService.expiredData(result)) {
+				await this.destroyAsync(sid);
 				return;
 			}
 			this.markAccessed(sid);
 			return result;
 		}
 		const session = await this.sessionService.get(sid);
+		if (session && this.sessionService.expiredData(session)) {
+			await this.sessionService.remove(sid);
+			return;
+		}
 		if (session) {
 			this.evictLRU();
 			this.cache.set(sid, session);
@@ -80,13 +77,31 @@ export class ExpressSessionStore extends Store implements SessionNotifyEventObje
 			.catch(callback);
 	};
 
-	destroy: (sid: string, callback?: (error?: unknown) => void) => void = (sid, callback) => {
+	touch: (sid: string, data: SessionData, callback?: (error?: unknown) => void) => void = (sid, data, callback) => {
+		if (this.cache.has(sid)) {
+			this.cache.set(sid, data);
+			this.markAccessed(sid);
+		}
+		void this.sessionService.touch(sid, data)
+			.then(() => callback?.())
+			.catch(callback);
+	};
+
+	evict(sid: string): void {
 		this.cache.delete(sid);
 		const index = this.accessOrder.indexOf(sid);
 		if (index !== -1) {
 			this.accessOrder.splice(index, 1);
 		}
-		void this.sessionService.remove(sid)
+	}
+
+	private async destroyAsync(sid: string): Promise<void> {
+		this.evict(sid);
+		await this.sessionService.remove(sid);
+	}
+
+	destroy: (sid: string, callback?: (error?: unknown) => void) => void = (sid, callback) => {
+		void this.destroyAsync(sid)
 			.then(callback)
 			.catch(callback);
 	};

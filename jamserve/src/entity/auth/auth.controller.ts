@@ -1,8 +1,8 @@
 import { Session } from '../session/session.model.js';
 import passport from 'passport';
-import { generateJWT, jwtHash } from '../../utils/jwt.js';
+import { generateJWT, generateRefreshToken, jwtHash } from '../../utils/jwt.js';
 import { JAMAPI_VERSION } from '../../modules/engine/rest/version.js';
-import { CredentialsParameters } from './auth.parameters.js';
+import { CredentialsParameters, RefreshParameters } from './auth.parameters.js';
 import { UserRole } from '../../types/enums.js';
 import { logger } from '../../utils/logger.js';
 import { Context } from '../../modules/engine/rest/context.js';
@@ -83,19 +83,27 @@ export class AuthController {
 		const rawClient: unknown = req.body?.client;
 		const client: string = (typeof rawClient === 'string' ? rawClient.trim().slice(0, this.MAX_CLIENT_LENGTH) : '') || 'Unknown Client';
 		const token = credentials.jwt ? generateJWT(user.id, client, engine.config.env.jwt.secret, engine.config.env.jwt.maxAge) : undefined;
+		const refreshToken = token ? generateRefreshToken() : undefined;
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		if (req.session) { // express session data obj
 			const session: SessionData = req.session as any;
 			session.client = client;
 			session.userAgent = req.headers['user-agent'] ?? client;
-			if (token) {
+			session.created = Date.now();
+			if (token && refreshToken) {
 				session.jwth = jwtHash(token);
+				session.refreshHash = jwtHash(refreshToken);
 			}
 		}
+		return this.sessionResult(user, engine, token, refreshToken);
+	}
+
+	private static sessionResult(user: User, engine: EngineService, jwt?: string, refreshToken?: string): Session {
 		return {
 			allowedCookieDomains: engine.config.env.session.allowedCookieDomains,
 			version: JAMAPI_VERSION,
-			jwt: token,
+			jwt,
+			refreshToken,
 			user: {
 				id: user.id,
 				name: user.name,
@@ -107,6 +115,22 @@ export class AuthController {
 				}
 			}
 		};
+	}
+
+	@Post('/refresh', () => Session, { description: 'Renew the JSON Web Token with a Refresh Token. The Refresh Token is rotated and must be replaced by the returned one', summary: 'Refresh' })
+	async refresh(
+		@BodyParameters() parameters: RefreshParameters,
+		@RestContext() { engine, req, res }: Context
+	): Promise<Session> {
+		if (await engine.rateLimit.refreshSlowDown(req, res)) {
+			throw unauthError('Rate limited');
+		}
+		const result = await engine.session.refresh(parameters.refreshToken);
+		if (!result) {
+			log.error(`Token refresh failed for [${req.ip}]`);
+			throw unauthError('Invalid Refresh Token');
+		}
+		return AuthController.sessionResult(result.user, engine, result.jwt, result.refreshToken);
 	}
 
 	@Post('/logout', { roles: [UserRole.stream], description: 'End session or jwt access', summary: 'Logout' })

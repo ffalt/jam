@@ -37,6 +37,15 @@ export class Session extends Base {
 
 	@Property(() => String, { nullable: true })
 	jwth?: string; // hashed jwt
+
+	@Property(() => String, { nullable: true })
+	refreshHash?: string;
+
+	@Property(() => String, { nullable: true })
+	refreshHashPrevious?: string;
+
+	@Property(() => ORM_DATETIME, { nullable: true })
+	refreshRotatedAt?: Date;
 }
 
 @ObjectType()

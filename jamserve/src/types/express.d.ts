@@ -4,6 +4,8 @@ import { User as OwnUser } from '../entity/user/user.js';
 export interface SessionData extends Partial<session.SessionData> {
 	passport: { user: string };
 	jwth?: string;
+	refreshHash?: string;
+	created?: number;
 	sessionID: string;
 	client: string;
 	userAgent: string;
@@ -14,6 +16,8 @@ declare module 'express-session' {
 	interface SessionData {
 		passport: { user: string };
 		jwth?: string;
+		refreshHash?: string;
+		created?: number;
 		sessionID: string;
 		client: string;
 		userAgent: string;

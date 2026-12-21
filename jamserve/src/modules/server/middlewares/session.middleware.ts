@@ -10,6 +10,7 @@ export function useSessionMiddleware(configService: ConfigService, sessionServic
 		secret: configService.env.session.secret,
 		store: new ExpressSessionStore(sessionService),
 		resave: false,
+		rolling: true,
 		proxy: configService.env.session.proxy,
 		saveUninitialized: false,
 		cookie: {

@@ -1,7 +1,7 @@
 // @generated
 // This file was automatically generated and should not be edited.
 
-import { JamAuthService } from './jam.auth.service';
+import { isUnauthorized, JamAuthService } from './jam.auth.service';
 import { JamHttpService } from './jam.http.service';
 
 type GenericParameters = Record<string, string | Array<string> | undefined>;
@@ -58,16 +58,17 @@ export class JamBaseService {
 
 	async raw(view: string, params?: unknown): Promise<{ buffer: ArrayBuffer; contentType: string }> {
 		const { url, parameters } = this.buildRequest(view, params as GenericParameters);
-		return this.http.raw(url, { ...this.authService.getHTTPOptions(), params: parameters });
+		return this.withAuthRetry(async () => this.http.raw(url, { ...this.authService.getHTTPOptions(), params: parameters }));
 	}
 
 	async get<T>(view: string, params: unknown): Promise<T> {
 		const { url, parameters } = this.buildRequest(view, params as GenericParameters);
-		return this.http.get(url, { ...this.authService.getHTTPOptions(), params: parameters });
+		return this.withAuthRetry(async () => this.http.get<T>(url, { ...this.authService.getHTTPOptions(), params: parameters }));
 	}
 
 	async post<T>(view: string, params: unknown, body: unknown): Promise<T> {
-		return this.http.post<T>(this.buildUrl(view, params), body, this.authService.getHTTPOptions());
+		const url = this.buildUrl(view, params);
+		return this.withAuthRetry(async () => this.http.post<T>(url, body, this.authService.getHTTPOptions()));
 	}
 
 	async requestData<T>(path: string, params: unknown): Promise<T> {
@@ -111,8 +112,21 @@ export class JamBaseService {
 		}
 		formData.append(name, file);
 		const url = this.buildUrl(path, {});
-		const options = this.authService.getHTTPOptions();
-		options.reportUploadProgress = true;
-		return this.http.postObserve<T>(url, formData, options, onUploadProgress);
+		return this.withAuthRetry(async () => {
+			const options = this.authService.getHTTPOptions();
+			options.reportUploadProgress = true;
+			return this.http.postObserve<T>(url, formData, options, onUploadProgress);
+		});
+	}
+
+	private async withAuthRetry<T>(request: () => Promise<T>): Promise<T> {
+		try {
+			return await request();
+		} catch (error: unknown) {
+			if (isUnauthorized(error) && await this.authService.handleUnauthorized()) {
+				return request();
+			}
+			throw error;
+		}
 	}
 }

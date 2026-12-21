@@ -71,11 +71,15 @@ JAM_ALLOWED_COOKIE_DOMAINS=http://localhost:4040
 # Jam refuses to start unless each is at least 64 characters. Generate one for each with:
 #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 JAM_JWT_SECRET=
-# Max age for a valid JWT token (e.g. '1 day', '1 month', '1 year', or 0 for no expiration)
-JAM_JWT_MAXAGE="1 month"
+# Max age for a JWT access token (e.g. '15 minutes', '1 day'); clients renew it with the refresh token
+JAM_JWT_MAXAGE="15 minutes"
+# Max age of a refresh token; it slides forward each time it is used ('never' for no limit)
+JAM_JWT_REFRESH_MAXAGE="1 month"
 JAM_SESSION_SECRET=
-# Max age for a valid session cookie (same format as JAM_JWT_MAXAGE)
+# Max idle time for a session cookie; it slides forward with every request (same format as JAM_JWT_MAXAGE)
 JAM_SESSION_MAXAGE="1 month"
+# Max lifetime of a login (cookie or refresh token), counted from the login, after which a new login is required ('never' for no limit)
+JAM_SESSION_ABSOLUTE_MAXAGE="1 year"
 
 # If true, session cookies are only available for https, NOT http
 JAM_SESSION_COOKIE_SECURE=false

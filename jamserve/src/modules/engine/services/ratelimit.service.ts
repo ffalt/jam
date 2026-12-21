@@ -54,6 +54,27 @@ export class RateLimitService {
 		}
 	}
 
+	refreshLimiter = new RateLimiterMemory({
+		points: 60,
+		duration: 15 * 60,
+		keyPrefix: 'refresh'
+	});
+
+	async refreshSlowDown(req: express.Request, res: express.Response): Promise<boolean> {
+		try {
+			await this.refreshLimiter.consume(req.ip ?? 'unknown');
+			return false;
+		} catch (error: unknown) {
+			if (error instanceof Error) {
+				throw error;
+			}
+			const seconds = Math.round(((error as { msBeforeNext?: number } | undefined)?.msBeforeNext ?? 1000) / 1000) || 1;
+			res.set('Retry-After', String(seconds));
+			res.status(429).send(`Too Many Requests, try again in ${seconds} seconds`);
+			return true;
+		}
+	}
+
 	async loginSlowDownReset(req: express.Request): Promise<void> {
 		const key = req.ip ?? 'unknown';
 		await this.limiterConsecutiveOutOfLimits.delete(key);

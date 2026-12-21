@@ -15,6 +15,9 @@ export class Session {
 	@ObjectField({ nullable: true, description: 'JSON Web Token', example: examples.token })
 	jwt?: string;
 
+	@ObjectField({ nullable: true, description: 'Refresh Token to renew the JSON Web Token', example: 'kH2sY8f0Q3vX9bL1mN4pR7tW6zC5aE0dG2jU8iO3yT1' })
+	refreshToken?: string;
+
 	@ObjectField({ nullable: true, description: 'User of this session' })
 	user?: SessionUser;
 }

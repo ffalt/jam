@@ -10,7 +10,7 @@ function makeService(removedCount: number) {
 		}
 	};
 	(service as never as { ormService: unknown }).ormService = { fork: () => orm };
-	const notify = { clearCache: jest.fn().mockResolvedValue(undefined as never) };
+	const notify = { clearCache: jest.fn().mockResolvedValue(undefined as never), evict: jest.fn() };
 	service.registerNotify(notify);
 	return { service, orm, notify };
 }

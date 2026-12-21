@@ -66,6 +66,16 @@ export class ORM {
 		if (!table?.lyricslanguage) {
 			await queryInterface.addColumn('Tag', 'lyricslanguage', { type: DataTypes.TEXT, allowNull: true });
 		}
+		table = await this.findSchema(queryInterface, 'Session');
+		if (!table?.refreshHash) {
+			await queryInterface.addColumn('Session', 'refreshHash', { type: DataTypes.TEXT, allowNull: true });
+		}
+		if (!table?.refreshHashPrevious) {
+			await queryInterface.addColumn('Session', 'refreshHashPrevious', { type: DataTypes.TEXT, allowNull: true });
+		}
+		if (!table?.refreshRotatedAt) {
+			await queryInterface.addColumn('Session', 'refreshRotatedAt', { type: DataTypes.DATE, allowNull: true });
+		}
 	}
 
 	async ensureSchema(): Promise<void> {

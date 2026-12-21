@@ -665,6 +665,30 @@ describe.each(DBConfigs)('REST with %o', db => {
 		});
 	});
 
+	describe('token refresh', () => {
+		it('should renew the jwt with the refresh token and rotate it', async () => {
+			const login = await request.post(`${apiPrefix}auth/login`)
+				.send({ username: 'all', password: 'all', client: 'supertest-tests', jwt: true });
+			expect(login.status).toBe(200);
+			expect(login.body.refreshToken).toBeDefined();
+
+			const refreshed = await request.post(`${apiPrefix}auth/refresh`).send({ refreshToken: login.body.refreshToken });
+			expect(refreshed.status).toBe(200);
+			expect(refreshed).toSatisfyApiSpec();
+			expect(refreshed.body.refreshToken).not.toBe(login.body.refreshToken);
+
+			const session = await request.get(`${apiPrefix}session`).set('Authorization', `Bearer ${refreshed.body.jwt}`);
+			expect(session.body.user?.name).toBe('all');
+			const old = await request.get(`${apiPrefix}session`).set('Authorization', `Bearer ${login.body.jwt}`);
+			expect(old.body.user).toBeUndefined();
+		});
+
+		it('should reject an invalid refresh token', async () => {
+			const response = await request.post(`${apiPrefix}auth/refresh`).send({ refreshToken: 'invalid' });
+			expect(response.status).toBe(401);
+		});
+	});
+
 	describe('must succeed', () => {
 		let entities: MockEntities;
 

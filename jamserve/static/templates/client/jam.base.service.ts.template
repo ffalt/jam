@@ -3,9 +3,9 @@
 
 import { type HttpEvent, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
+import { catchError, defer, from, type Observable, switchMap, throwError } from 'rxjs';
 
-import { JamAuthService } from './jam.auth.service';
+import { isUnauthorized, JamAuthService } from './jam.auth.service';
 import { type HTTPResponseType, JamHttpService } from './jam.http.service';
 
 type GenericParameters = Record<string, string | Array<string> | undefined>;
@@ -39,16 +39,17 @@ export class JamBaseService {
 
 	async raw(view: string, params?: unknown): Promise<{ buffer: ArrayBuffer; contentType: string }> {
 		const { url, parameters } = this.buildRequest(view, params as GenericParameters);
-		return this.http.raw(url, { ...this.authService.getHTTPOptions(), params: parameters });
+		return this.withAuthRetry(async () => this.http.raw(url, { ...this.authService.getHTTPOptions(), params: parameters }));
 	}
 
 	async get<T>(view: string, params: unknown, responseType?: HTTPResponseType): Promise<T> {
 		const { url, parameters } = this.buildRequest(view, params as GenericParameters);
-		return this.http.get(url, { ...this.authService.getHTTPOptions(), responseType, params: parameters });
+		return this.withAuthRetry(async () => this.http.get<T>(url, { ...this.authService.getHTTPOptions(), responseType, params: parameters }));
 	}
 
 	async post<T>(view: string, params: unknown, body: unknown): Promise<T> {
-		return this.http.post<T>(this.buildUrl(view, params), body, this.authService.getHTTPOptions());
+		const url = this.buildUrl(view, params);
+		return this.withAuthRetry(async () => this.http.post<T>(url, body, this.authService.getHTTPOptions()));
 	}
 
 	async requestString(path: string, params: unknown): Promise<string> {
@@ -87,8 +88,26 @@ export class JamBaseService {
 		}
 		formData.append(name, file);
 		const url = this.buildUrl(path, {});
-		const options = this.authService.getHTTPOptions();
-		options.reportUploadProgress = true;
-		return this.http.postObserve<T>(url, formData, options);
+		const send = (): Observable<HttpEvent<T>> => defer(() => {
+			const options = this.authService.getHTTPOptions();
+			options.reportUploadProgress = true;
+			return this.http.postObserve<T>(url, formData, options);
+		});
+		return send().pipe(
+			catchError((error: unknown) => isUnauthorized(error) ?
+				from(this.authService.handleUnauthorized()).pipe(switchMap(renewed => renewed ? send() : throwError(() => error))) :
+				throwError(() => error))
+		);
+	}
+
+	private async withAuthRetry<T>(request: () => Promise<T>): Promise<T> {
+		try {
+			return await request();
+		} catch (error: unknown) {
+			if (isUnauthorized(error) && await this.authService.handleUnauthorized()) {
+				return request();
+			}
+			throw error;
+		}
 	}
 }

@@ -14,9 +14,10 @@ import { StateHelper } from '../src/entity/state/state.helper.js';
 import { hashMD5 } from '../src/utils/md5.js';
 import { User } from '../src/entity/user/user.js';
 import { randomString } from '../src/utils/random.js';
-import { describe, beforeEach, afterEach, expect, it } from '@jest/globals';
+import { describe, beforeEach, afterEach, expect, it, jest } from '@jest/globals';
 import { Cookie } from 'express-session';
 import { SessionData } from '../src/types/express.js';
+import { jwtHash } from '../src/utils/jwt.js';
 
 /*
 Generate a cryptographically secure random salt string for testing.
@@ -184,12 +185,13 @@ describe.each(DBConfigs)('Services with %o', db => {
 			return { expires, originalMaxAge: expires.valueOf() - Date.now(), path: '/', httpOnly: true } as unknown as Cookie;
 		}
 
-		function makeSessionData(sessionID: string, expiresInMs: number, jwth?: string): SessionData {
+		function makeSessionData(sessionID: string, expiresInMs: number, jwth?: string, refreshToken?: string): SessionData {
 			return {
 				sessionID,
 				client: 'test client',
 				userAgent: 'test agent',
 				jwth,
+				refreshHash: refreshToken ? jwtHash(refreshToken) : undefined,
 				passport: { user: user.id },
 				cookie: makeCookie(new Date(Date.now() + expiresInMs))
 			};
@@ -238,13 +240,137 @@ describe.each(DBConfigs)('Services with %o', db => {
 			expect(sessions.map(session => session.sessionID)).toEqual(['new-session']);
 		});
 
-		it('should expire a jwt session with the jwt max age instead of the cookie max age', async () => {
-			await engine.session.set('jwt-session', makeSessionData('jwt-session', 10 * engine.config.env.jwt.maxAge, 'jwt-hash'));
+		it('should expire a jwt session with the refresh max age instead of the cookie max age', async () => {
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 10 * engine.config.env.jwt.refreshMaxAge, 'jwt-hash'));
 
 			const session = await engine.session.getSession('jwt-session');
 			expect(session?.mode).toBe(SessionMode.jwt);
 			expect(session?.expires?.valueOf()).toBeGreaterThan(Date.now());
-			expect(session?.expires?.valueOf()).toBeLessThanOrEqual(Date.now() + engine.config.env.jwt.maxAge);
+			expect(session?.expires?.valueOf()).toBeLessThanOrEqual(Date.now() + engine.config.env.jwt.refreshMaxAge);
+		});
+
+		it('should cap the session expiry at the absolute max age', async () => {
+			await engine.session.set('capped-session', makeSessionData('capped-session', 10 * engine.config.env.session.absoluteMaxAge));
+
+			const session = await engine.session.getSession('capped-session');
+			expect(session?.expires?.valueOf()).toBeLessThanOrEqual(session!.createdAt.valueOf() + engine.config.env.session.absoluteMaxAge);
+		});
+
+		it('should report session data as expired after the absolute max age', () => {
+			const data = makeSessionData('old-session', 100_000);
+			data.created = Date.now() - engine.config.env.session.absoluteMaxAge - 1;
+			expect(engine.session.expiredData(data)).toBe(true);
+			data.created = Date.now();
+			expect(engine.session.expiredData(data)).toBe(false);
+		});
+
+		it('should extend a cookie session when it is touched', async () => {
+			await engine.session.set('rolling-session', makeSessionData('rolling-session', 100_000));
+			const before = (await engine.session.getSession('rolling-session'))?.expires?.valueOf() ?? 0;
+
+			await engine.session.touch('rolling-session', makeSessionData('rolling-session', 500_000));
+
+			const after = (await engine.session.getSession('rolling-session'))?.expires?.valueOf() ?? 0;
+			expect(after).toBeGreaterThan(before);
+		});
+
+		it('should not write a touch that extends the session only a little', async () => {
+			await engine.session.set('rolling-session', makeSessionData('rolling-session', 100_000));
+			const before = (await engine.session.getSession('rolling-session'))?.expires?.valueOf();
+
+			await engine.session.touch('rolling-session', makeSessionData('rolling-session', 100_500));
+
+			expect((await engine.session.getSession('rolling-session'))?.expires?.valueOf()).toBe(before);
+		});
+
+		it('should issue new tokens and rotate the refresh token', async () => {
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+
+			const result = await engine.session.refresh('refresh-1');
+
+			expect(result?.user.id).toBe(user.id);
+			expect(result?.jwt).toBeDefined();
+			expect(result?.refreshToken).not.toBe('refresh-1');
+			const session = await engine.session.getSession('jwt-session');
+			expect(session?.jwth).toBe(jwtHash(result!.jwt));
+			expect(await engine.session.isRevoked('jwt-hash')).toBe(true);
+			expect(await engine.session.refresh(result!.refreshToken)).toBeDefined();
+		});
+
+		it('should not expire a refreshed session when refresh and absolute max age are never', async () => {
+			engine.config.env.jwt.refreshMaxAge = 0;
+			engine.config.env.session.absoluteMaxAge = 0;
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+
+			const result = await engine.session.refresh('refresh-1');
+
+			expect(result).toBeDefined();
+			expect((await engine.session.getSession('jwt-session'))?.expires).toBeFalsy();
+		});
+
+		it('should not report old session data as expired when the absolute max age is never', () => {
+			engine.config.env.session.absoluteMaxAge = 0;
+			const data = makeSessionData('old-session', 100_000);
+			data.created = Date.now() - 10 * 365 * 24 * 60 * 60 * 1000;
+
+			expect(engine.session.expiredData(data)).toBe(false);
+		});
+
+		it('should let only one of two concurrent refreshes with the same token succeed', async () => {
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+
+			const results = await Promise.all([engine.session.refresh('refresh-1'), engine.session.refresh('refresh-1')]);
+
+			const succeeded = results.filter(Boolean);
+			expect(succeeded).toHaveLength(1);
+			const session = await engine.session.getSession('jwt-session');
+			expect(session?.refreshHash).toBe(jwtHash(succeeded[0]!.refreshToken));
+		});
+
+		it('should evict the session from the store cache when it is refreshed', async () => {
+			const notify = { clearCache: jest.fn(async () => undefined), evict: jest.fn() };
+			engine.session.registerNotify(notify);
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+
+			await engine.session.refresh('refresh-1');
+
+			expect(notify.evict).toHaveBeenCalledWith('jwt-session');
+		});
+
+		it('should reject an unknown refresh token', async () => {
+			expect(await engine.session.refresh('unknown')).toBeUndefined();
+		});
+
+		it('should reject a rotated refresh token and keep the session within the grace period', async () => {
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+			const result = await engine.session.refresh('refresh-1');
+
+			expect(await engine.session.refresh('refresh-1')).toBeUndefined();
+			expect(await engine.session.refresh(result!.refreshToken)).toBeDefined();
+		});
+
+		it('should revoke the session when a rotated refresh token is reused later', async () => {
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+			const result = await engine.session.refresh('refresh-1');
+			const later = Date.now() + 120_000;
+			const spy = jest.spyOn(Date, 'now').mockReturnValue(later);
+			try {
+				expect(await engine.session.refresh('refresh-1')).toBeUndefined();
+			} finally {
+				spy.mockRestore();
+			}
+			expect(await engine.session.getSession('jwt-session')).toBeUndefined();
+			expect(await engine.session.refresh(result!.refreshToken)).toBeUndefined();
+		});
+
+		it('should reject a refresh token of an expired session', async () => {
+			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
+			const session = await engine.session.getSession('jwt-session');
+			session!.expires = new Date(Date.now() - 1000);
+			await orm.Session.persistAndFlush(session!);
+
+			expect(await engine.session.refresh('refresh-1')).toBeUndefined();
+			expect(await engine.session.count()).toBe(0);
 		});
 
 		it('should keep the expiry of a jwt session when it is stored again', async () => {

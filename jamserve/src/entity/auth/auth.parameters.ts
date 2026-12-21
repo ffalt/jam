@@ -15,3 +15,9 @@ export class CredentialsParameters {
 	@ObjectField({ nullable: true, description: 'Generate JSON Web Token', example: true })
 	jwt?: boolean;
 }
+
+@ObjectParametersType()
+export class RefreshParameters {
+	@ObjectField({ description: 'Refresh Token', example: 'kH2sY8f0Q3vX9bL1mN4pR7tW6zC5aE0dG2jU8iO3yT1' })
+	refreshToken!: string;
+}

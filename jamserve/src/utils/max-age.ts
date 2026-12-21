@@ -1,7 +1,12 @@
 import { durationToMilliseconds } from './date-time.js';
 
-// One year expressed in milliseconds, used as the JWT default max-age.
 export const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+export const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+
+export function getMaxAgeOrNever(maxAgeSpec: string | undefined, defaultMs: number): number {
+	return maxAgeSpec?.trim().toLowerCase() === 'never' ? 0 : getMaxAge(maxAgeSpec, defaultMs);
+}
 
 /*
 Parse an env-var max-age spec of the form `"<value> <unit>"` (e.g. `"30 days"`)

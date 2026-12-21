@@ -26,7 +26,7 @@ describe('JWT functions', () => {
 			const result = generateJWT('user123', 'web', 'secret', 0);
 
 			expect(jwt.sign).toHaveBeenCalledWith(
-				{ id: 'user123', client: 'web' },
+				{ id: 'user123', client: 'web', jti: expect.any(String) },
 				'secret',
 				{ algorithm: 'HS256' }
 			);
@@ -41,6 +41,7 @@ describe('JWT functions', () => {
 				{
 					id: 'user123',
 					client: 'web',
+					jti: expect.any(String),
 					exp: Math.floor((1_600_000_000_000 + maxAge) / 1000) // Expected expiration timestamp
 				},
 				'secret',
@@ -53,7 +54,7 @@ describe('JWT functions', () => {
 			const result = generateJWT('user123', 'web', 'secret', 0);
 
 			expect(jwt.sign).toHaveBeenCalledWith(
-				{ id: 'user123', client: 'web' },
+				{ id: 'user123', client: 'web', jti: expect.any(String) },
 				'secret',
 				{ algorithm: 'HS256' }
 			);
@@ -64,7 +65,7 @@ describe('JWT functions', () => {
 			const result = generateJWT('user123', 'web', 'secret', -1);
 
 			expect(jwt.sign).toHaveBeenCalledWith(
-				{ id: 'user123', client: 'web' },
+				{ id: 'user123', client: 'web', jti: expect.any(String) },
 				'secret',
 				{ algorithm: 'HS256' }
 			);

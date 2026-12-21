@@ -392,6 +392,12 @@ export class EntityManager {
 		return change.remove.resultCount;
 	}
 
+	async updateByQuery<T extends AnyEntity<T>>(entityName: EntityName<T>, values: EntityData<T>, options: FindOptions<T>): Promise<number> {
+		const [count] = await this.model(entityName).update(values, { where: options.where ?? {} });
+		this.parent.cache.removePrefixed(entityName as string);
+		return count;
+	}
+
 	hasChanges(): boolean {
 		return this.changeSet.length > 0;
 	}

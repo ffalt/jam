@@ -67,6 +67,10 @@ export class EntityRepository<Entity extends IDEntity<Entity>> {
 		return this.em.removeByQueryAndFlush(this.entityName, options);
 	}
 
+	async updateByQuery(values: EntityData<Entity>, options: FindOptions<Entity>): Promise<number> {
+		return this.em.updateByQuery(this.entityName, values, options);
+	}
+
 	async removeAndFlush(entity: Entity): Promise<void> {
 		await this.em.removeAndFlush(this.entityName, entity);
 	}
