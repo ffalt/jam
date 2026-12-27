@@ -12,7 +12,12 @@ export interface Auth {
 	username: string;
 	session: boolean;
 	token?: string;
+	refreshToken?: string;
 	version?: string;
+}
+
+export function isUnauthorized(error: unknown): boolean {
+	return error instanceof HttpErrorResponse && error.status === 401;
 }
 
 @Injectable()
@@ -23,6 +28,7 @@ export class JamAuthService {
 	auth?: Auth = undefined;
 	checked: boolean = false;
 	loaded: boolean = false;
+	private refreshing?: Promise<boolean>;
 	private readonly http = inject(JamHttpService);
 	private readonly configuration = inject(JamConfiguration);
 
@@ -42,7 +48,10 @@ export class JamAuthService {
 			return;
 		}
 		try {
-			const data = await this.http.get<Jam.Session>(`${this.auth.server}${JamAuthService.apiPrefix}/session`, this.getHTTPOptions());
+			let data = await this.http.get<Jam.Session>(`${this.auth.server}${JamAuthService.apiPrefix}/session`, this.getHTTPOptions());
+			if (!data.user && this.auth.token && await this.refresh()) {
+				data = await this.http.get<Jam.Session>(`${this.auth.server}${JamAuthService.apiPrefix}/session`, this.getHTTPOptions());
+			}
 			if (data.user) {
 				this.user = data.user;
 				this.auth.version = data.version;
@@ -81,6 +90,7 @@ export class JamAuthService {
 				username: data.user.name,
 				session: canUseSession,
 				token: canUseSession ? undefined : data.jwt,
+				refreshToken: canUseSession ? undefined : data.refreshToken,
 				version: data.version
 			};
 			await this.configuration.toStorage({ auth: this.auth, user: this.user });
@@ -106,6 +116,35 @@ export class JamAuthService {
 			}
 			return Promise.reject(new Error(error instanceof Error && error.message ? error.message : 'Server Error'));
 		}
+	}
+
+	async refresh(): Promise<boolean> {
+		this.refreshing ??= this.refreshTokens().finally(() => {
+			this.refreshing = undefined;
+		});
+		return this.refreshing;
+	}
+
+	async handleUnauthorized(): Promise<boolean> {
+		if (!this.auth) {
+			return false;
+		}
+		if (this.auth.token) {
+			if (await this.refresh()) {
+				return true;
+			}
+			await this.clear();
+			return false;
+		}
+		try {
+			await this.check();
+		} catch {
+			return false;
+		}
+		if (!this.user) {
+			await this.clear();
+		}
+		return false;
 	}
 
 	getHTTPHeaders(): HttpHeaders | undefined {
@@ -139,5 +178,43 @@ export class JamAuthService {
 
 	isLoggedIn(): boolean {
 		return !!(this.user && this.auth);
+	}
+
+	private async adoptStoredTokens(): Promise<boolean> {
+		const stored = await this.configuration.fromStorage();
+		if (!this.auth || !stored?.auth.token || stored.auth.server !== this.auth.server || stored.user.id !== this.user?.id || stored.auth.refreshToken === this.auth.refreshToken) {
+			return false;
+		}
+		this.auth = stored.auth;
+		this.user = stored.user;
+		return true;
+	}
+
+	private async refreshTokens(): Promise<boolean> {
+		if (await this.adoptStoredTokens()) {
+			return true;
+		}
+		const auth = this.auth;
+		if (!auth?.refreshToken) {
+			return false;
+		}
+		try {
+			const data = await this.http.post<Jam.Session>(`${auth.server}${JamAuthService.apiPrefix}/auth/refresh`, { refreshToken: auth.refreshToken }, { withCredentials: false });
+			if (!data.user || !data.jwt || !data.refreshToken) {
+				return false;
+			}
+			this.user = data.user;
+			this.auth = { ...auth, token: data.jwt, refreshToken: data.refreshToken, version: data.version };
+			await this.configuration.toStorage({ auth: this.auth, user: this.user });
+			return true;
+		} catch (error: unknown) {
+			if (await this.adoptStoredTokens()) {
+				return true;
+			}
+			if (isUnauthorized(error)) {
+				return false;
+			}
+			throw error;
+		}
 	}
 }

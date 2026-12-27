@@ -1,5 +1,10 @@
 import { durationToMilliseconds } from './date-time.js';
 export const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+export const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+export function getMaxAgeOrNever(maxAgeSpec, defaultMs) {
+    return maxAgeSpec?.trim().toLowerCase() === 'never' ? 0 : getMaxAge(maxAgeSpec, defaultMs);
+}
 export function getMaxAge(maxAgeSpec, defaultMs = 0) {
     if (!maxAgeSpec) {
         return defaultMs;

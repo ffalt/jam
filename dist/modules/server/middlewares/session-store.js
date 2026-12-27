@@ -21,13 +21,17 @@ export class ExpressSessionStore extends Store {
                 .then(callback)
                 .catch(callback);
         };
-        this.destroy = (sid, callback) => {
-            this.cache.delete(sid);
-            const index = this.accessOrder.indexOf(sid);
-            if (index !== -1) {
-                this.accessOrder.splice(index, 1);
+        this.touch = (sid, data, callback) => {
+            if (this.cache.has(sid)) {
+                this.cache.set(sid, data);
+                this.markAccessed(sid);
             }
-            void this.sessionService.remove(sid)
+            void this.sessionService.touch(sid, data)
+                .then(() => callback?.())
+                .catch(callback);
+        };
+        this.destroy = (sid, callback) => {
+            void this.destroyAsync(sid)
                 .then(callback)
                 .catch(callback);
         };
@@ -79,23 +83,21 @@ export class ExpressSessionStore extends Store {
             this.cache.delete(lruSid);
         }
     }
-    static expired(data) {
-        const expires = data.cookie.expires;
-        if (!expires)
-            return false;
-        return expires.valueOf() < Date.now();
-    }
     async _get(sid) {
         const result = this.cache.get(sid);
         if (result) {
-            if (ExpressSessionStore.expired(result)) {
-                await this.sessionService.remove(sid);
+            if (this.sessionService.expiredData(result)) {
+                await this.destroyAsync(sid);
                 return;
             }
             this.markAccessed(sid);
             return result;
         }
         const session = await this.sessionService.get(sid);
+        if (session && this.sessionService.expiredData(session)) {
+            await this.sessionService.remove(sid);
+            return;
+        }
         if (session) {
             this.evictLRU();
             this.cache.set(sid, session);
@@ -103,6 +105,17 @@ export class ExpressSessionStore extends Store {
             return session;
         }
         return;
+    }
+    evict(sid) {
+        this.cache.delete(sid);
+        const index = this.accessOrder.indexOf(sid);
+        if (index !== -1) {
+            this.accessOrder.splice(index, 1);
+        }
+    }
+    async destroyAsync(sid) {
+        this.evict(sid);
+        await this.sessionService.remove(sid);
     }
 }
 //# sourceMappingURL=session-store.js.map

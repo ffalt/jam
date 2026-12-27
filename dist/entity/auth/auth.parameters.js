@@ -31,4 +31,14 @@ CredentialsParameters = __decorate([
     ObjectParametersType()
 ], CredentialsParameters);
 export { CredentialsParameters };
+let RefreshParameters = class RefreshParameters {
+};
+__decorate([
+    ObjectField({ description: 'Refresh Token', example: 'kH2sY8f0Q3vX9bL1mN4pR7tW6zC5aE0dG2jU8iO3yT1' }),
+    __metadata("design:type", String)
+], RefreshParameters.prototype, "refreshToken", void 0);
+RefreshParameters = __decorate([
+    ObjectParametersType()
+], RefreshParameters);
+export { RefreshParameters };
 //# sourceMappingURL=auth.parameters.js.map

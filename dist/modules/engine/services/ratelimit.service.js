@@ -29,6 +29,11 @@ let RateLimitService = class RateLimitService {
             points: 99999,
             duration: 0
         });
+        this.refreshLimiter = new RateLimiterMemory({
+            points: 60,
+            duration: 15 * 60,
+            keyPrefix: 'refresh'
+        });
     }
     async loginSlowDown(req, res) {
         const key = req.ip ?? 'unknown';
@@ -53,6 +58,21 @@ let RateLimitService = class RateLimitService {
                 return true;
             }
             throw error;
+        }
+    }
+    async refreshSlowDown(req, res) {
+        try {
+            await this.refreshLimiter.consume(req.ip ?? 'unknown');
+            return false;
+        }
+        catch (error) {
+            if (error instanceof Error) {
+                throw error;
+            }
+            const seconds = Math.round((error?.msBeforeNext ?? 1000) / 1000) || 1;
+            res.set('Retry-After', String(seconds));
+            res.status(429).send(`Too Many Requests, try again in ${seconds} seconds`);
+            return true;
         }
     }
     async loginSlowDownReset(req) {

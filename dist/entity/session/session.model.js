@@ -27,6 +27,10 @@ __decorate([
     __metadata("design:type", String)
 ], Session.prototype, "jwt", void 0);
 __decorate([
+    ObjectField({ nullable: true, description: 'Refresh Token to renew the JSON Web Token', example: 'kH2sY8f0Q3vX9bL1mN4pR7tW6zC5aE0dG2jU8iO3yT1' }),
+    __metadata("design:type", String)
+], Session.prototype, "refreshToken", void 0);
+__decorate([
     ObjectField({ nullable: true, description: 'User of this session' }),
     __metadata("design:type", SessionUser)
 ], Session.prototype, "user", void 0);
