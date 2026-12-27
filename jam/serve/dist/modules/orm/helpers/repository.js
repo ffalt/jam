@@ -48,6 +48,9 @@ export class EntityRepository {
     async removeByQueryAndFlush(options) {
         return this.em.removeByQueryAndFlush(this.entityName, options);
     }
+    async updateByQuery(values, options) {
+        return this.em.updateByQuery(this.entityName, values, options);
+    }
     async removeAndFlush(entity) {
         await this.em.removeAndFlush(this.entityName, entity);
     }

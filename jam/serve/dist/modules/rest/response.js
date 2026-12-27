@@ -26,6 +26,9 @@ export class ApiResponder extends ApiBaseResponder {
         this.sendErrorMsg(req, res, failCode || 500, message || 'Guru Meditation');
     }
     sendErrorMsg(_req, res, code, message) {
+        if (res.headersSent) {
+            return;
+        }
         res.status(code).json({ error: message });
     }
 }

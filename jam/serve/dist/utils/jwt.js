@@ -4,10 +4,13 @@ export function jwtHash(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
 export function generateJWT(userID, client, secret, maxAge) {
-    const tokenData = { id: userID, client };
+    const tokenData = { id: userID, client, jti: crypto.randomUUID() };
     if (maxAge > 0) {
         tokenData.exp = Math.floor((Date.now() + maxAge) / 1000);
     }
     return jwt.sign(tokenData, secret, { algorithm: 'HS256' });
+}
+export function generateRefreshToken() {
+    return crypto.randomBytes(32).toString('base64url');
 }
 //# sourceMappingURL=jwt.js.map

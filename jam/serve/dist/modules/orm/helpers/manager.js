@@ -343,6 +343,11 @@ export class EntityManager {
         await this.flush();
         return change.remove.resultCount;
     }
+    async updateByQuery(entityName, values, options) {
+        const [count] = await this.model(entityName).update(values, { where: options.where ?? {} });
+        this.parent.cache.removePrefixed(entityName);
+        return count;
+    }
     hasChanges() {
         return this.changeSet.length > 0;
     }

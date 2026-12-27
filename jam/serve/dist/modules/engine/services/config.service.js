@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { ThirdPartyConfig } from '../../../config/thirdparty.config.js';
 import { injectable } from 'inversify';
 import path from 'node:path';
-import { getMaxAge, ONE_YEAR_MS } from '../../../utils/max-age.js';
+import { FIFTEEN_MINUTES_MS, getMaxAge, getMaxAgeOrNever, ONE_YEAR_MS, THIRTY_DAYS_MS } from '../../../utils/max-age.js';
 import fse from 'fs-extra';
 import { logger } from '../../../utils/logger.js';
 const log = logger('ConfigService');
@@ -23,14 +23,16 @@ let ConfigService = class ConfigService {
             minPasswordLength: Number(process.env.JAM_MIN_PASSWORD_LENGTH ?? 10),
             jwt: {
                 secret: process.env.JAM_JWT_SECRET ?? 'keyboard cat is sad because no secret has been set',
-                maxAge: getMaxAge(process.env.JAM_JWT_MAXAGE, ONE_YEAR_MS)
+                maxAge: getMaxAge(process.env.JAM_JWT_MAXAGE, FIFTEEN_MINUTES_MS),
+                refreshMaxAge: getMaxAgeOrNever(process.env.JAM_JWT_REFRESH_MAXAGE, THIRTY_DAYS_MS)
             },
             session: {
                 secure: process.env.JAM_SESSION_COOKIE_SECURE !== 'false',
                 proxy: process.env.JAM_SESSION_TRUST_PROXY === 'true',
                 secret: process.env.JAM_SESSION_SECRET ?? 'keyboard cat is sad because no secret has been set',
                 allowedCookieDomains: (process.env.JAM_ALLOWED_COOKIE_DOMAINS ?? '').split(',').filter(Boolean),
-                maxAge: getMaxAge(process.env.JAM_SESSION_MAXAGE)
+                maxAge: getMaxAge(process.env.JAM_SESSION_MAXAGE),
+                absoluteMaxAge: getMaxAgeOrNever(process.env.JAM_SESSION_ABSOLUTE_MAXAGE, ONE_YEAR_MS)
             },
             paths: {
                 data: process.env.JAM_DATA_PATH ?? './data/',

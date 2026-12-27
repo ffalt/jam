@@ -13,9 +13,9 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 var AuthController_1;
 import { Session } from '../session/session.model.js';
 import passport from 'passport';
-import { generateJWT, jwtHash } from '../../utils/jwt.js';
+import { generateJWT, generateRefreshToken, jwtHash } from '../../utils/jwt.js';
 import { JAMAPI_VERSION } from '../../modules/engine/rest/version.js';
-import { CredentialsParameters } from './auth.parameters.js';
+import { CredentialsParameters, RefreshParameters } from './auth.parameters.js';
 import { UserRole } from '../../types/enums.js';
 import { logger } from '../../utils/logger.js';
 import { Controller } from '../../modules/rest/decorators/controller.js';
@@ -80,18 +80,25 @@ let AuthController = AuthController_1 = class AuthController {
         const rawClient = req.body?.client;
         const client = (typeof rawClient === 'string' ? rawClient.trim().slice(0, this.MAX_CLIENT_LENGTH) : '') || 'Unknown Client';
         const token = credentials.jwt ? generateJWT(user.id, client, engine.config.env.jwt.secret, engine.config.env.jwt.maxAge) : undefined;
+        const refreshToken = token ? generateRefreshToken() : undefined;
         if (req.session) {
             const session = req.session;
             session.client = client;
             session.userAgent = req.headers['user-agent'] ?? client;
-            if (token) {
+            session.created = Date.now();
+            if (token && refreshToken) {
                 session.jwth = jwtHash(token);
+                session.refreshHash = jwtHash(refreshToken);
             }
         }
+        return this.sessionResult(user, engine, token, refreshToken);
+    }
+    static sessionResult(user, engine, jwt, refreshToken) {
         return {
             allowedCookieDomains: engine.config.env.session.allowedCookieDomains,
             version: JAMAPI_VERSION,
-            jwt: token,
+            jwt,
+            refreshToken,
             user: {
                 id: user.id,
                 name: user.name,
@@ -103,6 +110,17 @@ let AuthController = AuthController_1 = class AuthController {
                 }
             }
         };
+    }
+    async refresh(parameters, { engine, req, res }) {
+        if (await engine.rateLimit.refreshSlowDown(req, res)) {
+            throw unauthError('Rate limited');
+        }
+        const result = await engine.session.refresh(parameters.refreshToken);
+        if (!result) {
+            log.error(`Token refresh failed for [${req.ip}]`);
+            throw unauthError('Invalid Refresh Token');
+        }
+        return AuthController_1.sessionResult(result.user, engine, result.jwt, result.refreshToken);
     }
     async logout({ req, engine }) {
         const jwth = req.jwth;
@@ -123,6 +141,14 @@ __decorate([
     __metadata("design:paramtypes", [CredentialsParameters, Object]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "login", null);
+__decorate([
+    Post('/refresh', () => Session, { description: 'Renew the JSON Web Token with a Refresh Token. The Refresh Token is rotated and must be replaced by the returned one', summary: 'Refresh' }),
+    __param(0, BodyParameters()),
+    __param(1, RestContext()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [RefreshParameters, Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "refresh", null);
 __decorate([
     Post('/logout', { roles: [UserRole.stream], description: 'End session or jwt access', summary: 'Logout' }),
     __param(0, RestContext()),

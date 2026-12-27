@@ -54,6 +54,18 @@ __decorate([
     Property(() => String, { nullable: true }),
     __metadata("design:type", String)
 ], Session.prototype, "jwth", void 0);
+__decorate([
+    Property(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Session.prototype, "refreshHash", void 0);
+__decorate([
+    Property(() => String, { nullable: true }),
+    __metadata("design:type", String)
+], Session.prototype, "refreshHashPrevious", void 0);
+__decorate([
+    Property(() => ORM_DATETIME, { nullable: true }),
+    __metadata("design:type", Date)
+], Session.prototype, "refreshRotatedAt", void 0);
 Session = __decorate([
     ObjectType(),
     Entity()
