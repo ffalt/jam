@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.7.4](https://github.com/ffalt/jam/compare/v0.7.3...v0.7.4) (2026-12-27)
+
+### Features
+
+* **auth:** short-lived JWTs with rotating refresh tokens and sliding sessions ([36b4f92](https://github.com/ffalt/jam/commit/36b4f9228c214ea14cec50b15727ad7762b1264f))
+
 ## [0.7.3](https://github.com/ffalt/jam/compare/v0.7.2...v0.7.3) (2026-12-18)
 
 ### Maintenance
