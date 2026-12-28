@@ -174,14 +174,23 @@ export class EntityManager {
 			persists = [];
 			if (change.remove?.entity) {
 				await change.remove.entity._source.destroy({ transaction });
-				this.parent.cache.remove(change.entityName, change.remove.entity);
 			} else if (change.remove?.query) {
 				const model = this.model(change.entityName);
 				change.remove.resultCount = await model.destroy({ where: change.remove.query.where, transaction });
-				this.parent.cache.removePrefixed(change.entityName);
 			}
 		}
 		await this.persistEntities(persists, transaction);
+	}
+
+	private evictFromCache(changes: EntityManager['changeSet']): void {
+		for (const { entityName, persist, remove } of changes) {
+			const entity = persist ?? remove?.entity;
+			if (entity) {
+				this.parent.cache.remove(entityName, entity);
+			} else {
+				this.parent.cache.removePrefixed(entityName);
+			}
+		}
 	}
 
 	async flush(): Promise<void> {
@@ -202,11 +211,13 @@ export class EntityManager {
 				}
 
 				cleanManagedEntityRelations(change.persist);
-				this.parent.cache.remove(change.entityName, change.persist);
 			}
+			const flushed = this.changeSet;
 			this.changeSet = [];
 			this.pendingPersist.clear();
 			await t.commit();
+			// evicting before the commit would let a concurrent read put the outdated row back into the cache
+			this.evictFromCache(flushed);
 		} catch (error: unknown) {
 			await t.rollback();
 			throw error;
