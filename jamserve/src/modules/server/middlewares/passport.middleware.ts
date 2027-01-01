@@ -65,7 +65,7 @@ export function usePassPortMiddleWare(router: express.Router, engine: EngineServ
 		{ usernameField: 'username', passwordField: 'password' },
 		(username, password, done) => {
 			engine.user.auth(engine.orm.fork(), username, password)
-				.then((user: User | undefined) => {
+				.then(user => {
 					done(undefined, user ?? false);
 				})
 				.catch(done);
@@ -85,7 +85,6 @@ export function usePassPortMiddleWare(router: express.Router, engine: EngineServ
 	}, resolvePayload));
 
 	function jwtAuthMiddleware(req: UserRequest, res: express.Response, next: express.NextFunction): void {
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		if (req.user) {
 			next();
 			return;

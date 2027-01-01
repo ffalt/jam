@@ -49,7 +49,6 @@ function sendError(req: SubsonicParameterRequest, res: express.Response, error: 
 }
 
 async function validateCredentials(req: SubsonicParameterRequest): Promise<User> {
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 	if (req.user) {
 		return req.user;
 	}
@@ -70,7 +69,6 @@ async function validateCredentials(req: SubsonicParameterRequest): Promise<User>
 }
 
 export function validateSubsonicParameters(req: SubsonicRequest, res: express.Response): boolean {
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 	if (!req.parameters?.client) {
 		sendError(req, res, SubsonicFormatter.ERRORS.PARAM_MISSING);
 		return false;
@@ -96,9 +94,8 @@ export function validateSubsonicParameters(req: SubsonicRequest, res: express.Re
 }
 
 export async function subsonicLoginRateLimited(req: SubsonicRequest, res: express.Response, next: express.NextFunction): Promise<void> {
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 	req.client = req.parameters?.client;
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 	if (req.user) {
 		next();
 		return;
@@ -108,7 +105,7 @@ export async function subsonicLoginRateLimited(req: SubsonicRequest, res: expres
 		return;
 	}
 	const user = await validateCredentials(req);
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 	if (user) {
 		req.user = user;
 		await req.engine.rateLimit.loginSlowDownReset(req);

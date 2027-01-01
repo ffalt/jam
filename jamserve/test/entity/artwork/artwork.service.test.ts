@@ -3,8 +3,10 @@ import path from 'node:path';
 import { ArtworkService } from '../../../src/entity/artwork/artwork.service.js';
 import { ArtworkImageType } from '../../../src/types/enums.js';
 import { makeArtwork } from '../shared/make-artwork.js';
+import type { Orm } from '../../../src/modules/engine/services/orm.service.js';
+import type { Artwork } from '../../../src/entity/artwork/artwork.js';
 
-const mockOrm = {} as never;
+const mockOrm = {} as unknown as Orm;
 const mockQueueInfo = { id: 'queue-1' };
 
 function makeService() {
@@ -33,7 +35,7 @@ function makeFolder(id = 'folder-1', rootId = 'root-1') {
 describe('ArtworkService.getImage', () => {
 	test('calls imageModule.get with artwork path and name', async () => {
 		const { service, imageModule } = makeService();
-		const artwork = makeArtwork({ id: 'art-1', path: '/music/album', name: 'cover.jpg' }) as never;
+		const artwork = makeArtwork({ id: 'art-1', path: '/music/album', name: 'cover.jpg' }) as unknown as Artwork;
 
 		await service.getImage(mockOrm, artwork, undefined, undefined);
 
@@ -42,7 +44,7 @@ describe('ArtworkService.getImage', () => {
 
 	test('passes size and format to imageModule.get', async () => {
 		const { service, imageModule } = makeService();
-		const artwork = makeArtwork() as never;
+		const artwork = makeArtwork() as unknown as Artwork;
 
 		await service.getImage(mockOrm, artwork, 300, 'webp');
 
@@ -58,7 +60,7 @@ describe('ArtworkService.getImage', () => {
 		const imageResult = { buffer: Buffer.from('image-data') };
 		const { service, imageModule } = makeService();
 		imageModule.get.mockResolvedValue(imageResult as never);
-		const artwork = makeArtwork() as never;
+		const artwork = makeArtwork() as unknown as Artwork;
 
 		const result = await service.getImage(mockOrm, artwork, undefined, undefined);
 

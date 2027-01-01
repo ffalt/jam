@@ -74,7 +74,7 @@ export class ImageService {
 
 	private static async getCoverArtTextEpisode(episode: Episode): Promise<string> {
 		const tag = await episode.tag.get();
-		let text: string | undefined = tag?.title;
+		let text = tag?.title;
 		if (!text && episode.path) {
 			text = path.basename(episode.path);
 		}

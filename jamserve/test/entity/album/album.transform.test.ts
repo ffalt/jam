@@ -6,6 +6,8 @@ import { makeMockOrm } from '../shared/make-orm.js';
 import { makeAlbum } from '../shared/make-album.js';
 import { makeArtistReference, makeSeriesReference } from '../shared/mock-data.js';
 import { makeTransformService } from '../shared/make-transform-service.js';
+import type { Album } from '../../../src/entity/album/album.js';
+import type { User } from '../../../src/entity/user/user.js';
 
 const mockOrm = makeMockOrm();
 
@@ -16,9 +18,9 @@ function makeService() {
 describe('AlbumTransformService.albumBase', () => {
 	test('returns core album fields', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -37,9 +39,9 @@ describe('AlbumTransformService.albumBase', () => {
 	test('sets created from createdAt timestamp', async () => {
 		const { service } = makeService();
 		const createdAt = new Date(1_700_000_000_000);
-		const album = makeAlbum({ createdAt }) as never;
+		const album = makeAlbum({ createdAt }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -48,9 +50,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('series fields are undefined when album has no series', async () => {
 		const { service } = makeService();
-		const album = makeAlbum({ series: undefined }) as never;
+		const album = makeAlbum({ series: undefined }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -61,9 +63,9 @@ describe('AlbumTransformService.albumBase', () => {
 	test('series fields are populated when album has series', async () => {
 		const { service } = makeService();
 		const series = makeSeriesReference('s-1', 'My Series');
-		const album = makeAlbum({ series }) as never;
+		const album = makeAlbum({ series }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -73,9 +75,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('state is undefined when albumIncState is false', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncState: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -84,9 +86,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('state is included when albumIncState is true', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncState: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -97,9 +99,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('trackCount is undefined when albumIncTrackCount is false', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncTrackCount: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -108,9 +110,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('trackCount is included when albumIncTrackCount is true', async () => {
 		const { service } = makeService();
-		const album = makeAlbum({ trackCount: 2 }) as never;
+		const album = makeAlbum({ trackCount: 2 }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncTrackCount: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -119,9 +121,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('trackIDs is undefined when albumIncTrackIDs is false', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncTrackIDs: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -130,9 +132,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('trackIDs is included when albumIncTrackIDs is true', async () => {
 		const { service } = makeService();
-		const album = makeAlbum({ trackIds: ['t1', 't2'] }) as never;
+		const album = makeAlbum({ trackIds: ['t1', 't2'] }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncTrackIDs: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -141,9 +143,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('info is undefined when albumIncInfo is false', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncInfo: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -152,9 +154,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('info is fetched when albumIncInfo is true', async () => {
 		const { service, metaData } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncInfo: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -164,9 +166,9 @@ describe('AlbumTransformService.albumBase', () => {
 
 	test('genres is undefined when albumIncGenres is false', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncGenres: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -177,9 +179,9 @@ describe('AlbumTransformService.albumBase', () => {
 		const mockGenre = { id: 'g-1', name: 'Rock' };
 		const { service, Genre } = makeService();
 		Genre.genreBases.mockResolvedValue([mockGenre] as never);
-		const album = makeAlbum({ genres: [mockGenre] }) as never;
+		const album = makeAlbum({ genres: [mockGenre] }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = { albumIncGenres: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
@@ -192,7 +194,7 @@ describe('AlbumTransformService.albumBases', () => {
 	test('maps an empty list to empty array', async () => {
 		const { service } = makeService();
 		const parameters: IncludesAlbumParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBases(mockOrm, [], parameters, user);
 
@@ -201,10 +203,10 @@ describe('AlbumTransformService.albumBases', () => {
 
 	test('transforms each album in the list', async () => {
 		const { service } = makeService();
-		const album1 = makeAlbum({ id: 'a-1', name: 'Album 1' }) as never;
-		const album2 = makeAlbum({ id: 'a-2', name: 'Album 2' }) as never;
+		const album1 = makeAlbum({ id: 'a-1', name: 'Album 1' }) as unknown as Album;
+		const album2 = makeAlbum({ id: 'a-2', name: 'Album 2' }) as unknown as Album;
 		const parameters: IncludesAlbumParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.albumBases(mockOrm, [album1, album2], parameters, user);
 

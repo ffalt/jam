@@ -239,7 +239,7 @@ export class OrmService {
 	}
 
 	async init(config: ConfigService): Promise<void> {
-		const db: Partial<Options> = config.env.db.dialect === 'sqlite' ?
+		const db = config.env.db.dialect === 'sqlite' ?
 			this.sqliteConfig(config) :
 			this.dialoectConfig(config);
 

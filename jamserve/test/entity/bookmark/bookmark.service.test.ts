@@ -1,8 +1,9 @@
 import { jest } from '@jest/globals';
 import { BookmarkService } from '../../../src/entity/bookmark/bookmark.service.js';
 import { DBObjectType } from '../../../src/types/enums.js';
+import type { User } from '../../../src/entity/user/user.js';
 
-const mockUser = { id: 'user-1' } as never;
+const mockUser = { id: 'user-1' } as unknown as User;
 
 function makeService() {
 	return new BookmarkService();

@@ -15,7 +15,7 @@ export class SessionController {
 	@Get(() => Session, { description: 'Check the Login State', summary: 'Check Session' })
 	session(@RestContext() { engine, user }: Context): Session {
 		let sessionUser: SessionUser | undefined;
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 		if (user) {
 			sessionUser = {
 				id: user.id,

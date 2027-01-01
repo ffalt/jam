@@ -3,7 +3,7 @@ import { RestParameterMetadata } from '../../deco/definitions/parameter-metadata
 import { JAMAPI_URL_VERSION, JAMAPI_VERSION } from '../../engine/rest/version.js';
 import { ApiBinaryResult } from '../../deco/express/express-responder.js';
 import { buildTSEnums, buildTSParameterTypes, buildTSResultTypes } from './typescript.js';
-import { buildParts, buildPartService, buildServiceParts, buildTemplate, callDescription, getClientZip, getCustomParameterTemplate, getResultType, MustacheDataClientCallFunction, Part } from './clients.js';
+import { buildParts, buildPartService, buildServiceParts, buildTemplate, callDescription, getClientZip, getCustomParameterTemplate, getResultType, MustacheDataClientCallFunction } from './clients.js';
 
 function generateUploadClientCalls(call: MethodMetadata, name: string, parameterType: string, upload: RestParameterMetadata): Array<MustacheDataClientCallFunction> {
 	return [{
@@ -98,7 +98,7 @@ function generateRequestClientCalls(call: MethodMetadata, name: string, paramete
 }
 
 export async function buildAxiosClientList(): Promise<Array<{ name: string; content: string }>> {
-	const parts: Array<Part> = await buildServiceParts(
+	const parts = await buildServiceParts(
 		generateRequestClientCalls,
 		generateBinaryClientCalls,
 		generateUploadClientCalls,

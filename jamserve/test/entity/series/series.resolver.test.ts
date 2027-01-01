@@ -4,6 +4,7 @@ import { DBObjectType } from '../../../src/types/enums.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { mockState, mockTracks, mockGenres, mockRoots, mockFolders } from '../shared/mock-data.js';
 import { makeSeries } from '../shared/make-series.js';
+import type { SeriesParametersQL, SeriesIndexParametersQL } from '../../../src/entity/series/series.parameters.js';
 
 const mockUser = { id: 'user-1', roleAdmin: false };
 const mockAlbums = [{ id: 'album-1' }, { id: 'album-2' }];
@@ -48,7 +49,7 @@ describe('SeriesResolver.series (Query)', () => {
 describe('SeriesResolver.serieses (Query)', () => {
 	test('uses searchFilter when no list type provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as unknown as SeriesParametersQL;
 
 		const result = await resolver.serieses(arguments_, ctx);
 
@@ -59,7 +60,7 @@ describe('SeriesResolver.serieses (Query)', () => {
 
 	test('uses findListFilter when list type is provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'abc' } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'abc' } as unknown as SeriesParametersQL;
 
 		const result = await resolver.serieses(arguments_, ctx);
 
@@ -73,7 +74,7 @@ describe('SeriesResolver.serieses (Query)', () => {
 		const filter = { name: 'Dark Tower' };
 		const order = [{ orderBy: 'name' }];
 		const page = { take: 10, skip: 0 };
-		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as never;
+		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as unknown as SeriesParametersQL;
 
 		await resolver.serieses(arguments_, ctx);
 
@@ -85,7 +86,7 @@ describe('SeriesResolver.seriesIndex (Query)', () => {
 	test('calls indexFilter and returns result', async () => {
 		const { orm, ctx } = makeContext();
 		const filter = { name: 'D' };
-		const arguments_ = { filter } as never;
+		const arguments_ = { filter } as unknown as SeriesIndexParametersQL;
 
 		const result = await resolver.seriesIndex(arguments_, ctx);
 

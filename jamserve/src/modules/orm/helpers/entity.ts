@@ -45,10 +45,10 @@ export function cleanManagedEntityRelations(instance: ManagedEntity): void {
 
 		const referenceOrCollection = instance[field.name];
 		if (referenceOrCollection instanceof Reference) {
-			const reference: Reference<any> = referenceOrCollection;
+			const reference = referenceOrCollection;
 			reference.clear();
 		} else if (referenceOrCollection instanceof Collection) {
-			const collection: Collection<any> = referenceOrCollection;
+			const collection = referenceOrCollection;
 			collection.clear();
 		}
 	}
@@ -64,7 +64,7 @@ export async function saveManagedEntityRelations(instance: ManagedEntity, transa
 		if (!(referenceOrCollection instanceof Collection)) {
 			continue;
 		}
-		const collection: Collection<any> = referenceOrCollection;
+		const collection = referenceOrCollection;
 		await collection.flush(transaction);
 	}
 }
@@ -80,10 +80,10 @@ export function createManagedEntity<T extends AnyEntity<T>>(meta: EntityMetadata
 		if (field.isRelation) {
 			const referenceOrCollection = entity[field.name];
 			if (referenceOrCollection instanceof Reference) {
-				const reference: Reference<any> = referenceOrCollection;
+				const reference = referenceOrCollection;
 				reference.manage(field);
 			} else if (referenceOrCollection instanceof Collection) {
-				const collection: Collection<any> = referenceOrCollection;
+				const collection = referenceOrCollection;
 				collection.manage(field);
 			}
 		} else {

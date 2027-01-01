@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import { BookmarkResolver } from '../../../src/entity/bookmark/bookmark.resolver.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { makeBookmark } from '../shared/make-bookmark.js';
+import type { BookmarksParameters } from '../../../src/entity/bookmark/bookmark.parameters.js';
 
 const mockUser = { id: 'user-1', roleAdmin: false };
 const mockAdminUser = { id: 'admin-1', roleAdmin: true };
@@ -54,7 +55,7 @@ describe('BookmarkResolver.bookmarks (Query)', () => {
 		const filter = { comment: 'note' };
 		const order = [{ orderBy: 'created' }];
 		const page = { take: 20, skip: 0 };
-		const arguments_ = { filter, page, order } as never;
+		const arguments_ = { filter, page, order } as unknown as BookmarksParameters;
 
 		const result = await resolver.bookmarks(arguments_, ctx);
 
@@ -64,7 +65,7 @@ describe('BookmarkResolver.bookmarks (Query)', () => {
 
 	test('works with empty filter', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [] } as never;
+		const arguments_ = { filter: {}, page: {}, order: [] } as unknown as BookmarksParameters;
 
 		await resolver.bookmarks(arguments_, ctx);
 

@@ -4,6 +4,7 @@ import { DBObjectType } from '../../../src/types/enums.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { mockFolders, mockGenres, mockRoots, mockSeries, mockState, mockTracks, mockUser } from '../shared/mock-data.js';
 import { makeAlbum } from '../shared/make-album.js';
+import type { AlbumsParametersQL, AlbumIndexParametersQL } from '../../../src/entity/album/album.parameters.js';
 
 const mockArtist = { id: 'artist-1', name: 'Pink Floyd' };
 
@@ -47,7 +48,7 @@ describe('AlbumResolver.album (Query)', () => {
 describe('AlbumResolver.albums (Query)', () => {
 	test('uses searchFilter when no list type provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as unknown as AlbumsParametersQL;
 
 		const result = await resolver.albums(arguments_, ctx);
 
@@ -58,7 +59,7 @@ describe('AlbumResolver.albums (Query)', () => {
 
 	test('uses findListFilter when list type is provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'abc' } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'abc' } as unknown as AlbumsParametersQL;
 
 		const result = await resolver.albums(arguments_, ctx);
 
@@ -72,7 +73,7 @@ describe('AlbumResolver.albums (Query)', () => {
 		const filter = { name: 'Dark Side' };
 		const order = [{ orderBy: 'name' }];
 		const page = { take: 10, skip: 0 };
-		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as never;
+		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as unknown as AlbumsParametersQL;
 
 		await resolver.albums(arguments_, ctx);
 
@@ -84,7 +85,7 @@ describe('AlbumResolver.albumIndex (Query)', () => {
 	test('calls indexFilter and returns result', async () => {
 		const { orm, ctx } = makeContext();
 		const filter = { name: 'P' };
-		const arguments_ = { filter } as never;
+		const arguments_ = { filter } as unknown as AlbumIndexParametersQL;
 
 		const result = await resolver.albumIndex(arguments_, ctx);
 

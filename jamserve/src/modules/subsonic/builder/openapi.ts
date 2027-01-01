@@ -1,6 +1,6 @@
 import { metadataStorage } from '../metadata/metadata-storage.js';
 import { MethodMetadata } from '../../deco/definitions/method-metadata.js';
-import { Schemas, OpenAPIObject, OperationObject, ParameterObject, PathsObject, ResponsesObject } from '../../deco/builder/openapi-helpers.js';
+import { Schemas, OpenAPIObject, OperationObject, ParameterObject, ResponsesObject } from '../../deco/builder/openapi-helpers.js';
 import { SUBSONIC_VERSION } from '../version.js';
 import { BaseOpenApiBuilder } from '../../deco/builder/openapi-builder.js';
 import { CustomPathParameterAliasRouteOptions } from '../../deco/definitions/types.js';
@@ -35,7 +35,7 @@ class OpenApiBuilder extends BaseOpenApiBuilder {
 	}
 
 	protected buildPaths(schemas: Schemas, openapi: OpenAPIObject): void {
-		const paths: PathsObject = openapi.paths;
+		const paths = openapi.paths;
 		const methods = this.metadata.all;
 		for (const method of methods) {
 			const isPost = false;
@@ -122,7 +122,7 @@ function buildOpenApiBase(version: string): OpenAPIObject {
 
 export function buildSubsonicOpenApi(): OpenAPIObject {
 	const builder = new OpenApiBuilder(metadataStorage());
-	const openapi: OpenAPIObject = buildOpenApiBase(SUBSONIC_VERSION);
+	const openapi = buildOpenApiBase(SUBSONIC_VERSION);
 	const schemas: Schemas = {
 		ID: { type: 'integer' },
 		JSON: { type: 'object' }

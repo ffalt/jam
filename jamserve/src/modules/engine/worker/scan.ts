@@ -417,7 +417,7 @@ export class WorkerScan {
 				await this.removeFolder(oldParent);
 			}
 		}
-		const rootMatch: MatchNode = parent ? await this.scanNode(dir, parent) : await this.buildNode(dir);
+		const rootMatch = parent ? await this.scanNode(dir, parent) : await this.buildNode(dir);
 		if (this.orm.em.hasChanges()) {
 			log.debug('Syncing Track/Artwork Changes to DB');
 			await this.orm.em.flush();

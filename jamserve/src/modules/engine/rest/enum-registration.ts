@@ -33,11 +33,10 @@ import {
 	WaveformFormatType
 } from '../../../types/enums.js';
 import { registerEnumType } from '../../deco/helpers/enums.js';
-import { EnumMetadata } from '../../deco/definitions/enum-metadata.js';
 import { metadataStorage } from '../../rest/metadata/metadata-storage.js';
 
 export function registerRestEnums(): void {
-	const enums: Array<EnumMetadata> = metadataStorage().enums;
+	const enums = metadataStorage().enums;
 	registerEnumType(DefaultOrderFields, { name: 'DefaultOrderFields' }, enums);
 	registerEnumType(PodcastOrderFields, { name: 'PodcastOrderFields' }, enums);
 	registerEnumType(TrackOrderFields, { name: 'TrackOrderFields' }, enums);

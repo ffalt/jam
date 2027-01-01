@@ -4,6 +4,8 @@ import { ArtworkImageType, DBObjectType } from '../../../src/types/enums.js';
 import { IncludesArtworkParameters } from '../../../src/entity/artwork/artwork.parameters.js';
 import { makeMockOrm } from '../shared/make-orm.js';
 import { makeArtwork } from '../shared/make-artwork.js';
+import type { Artwork } from '../../../src/entity/artwork/artwork.js';
+import type { User } from '../../../src/entity/user/user.js';
 
 const mockOrm = makeMockOrm();
 
@@ -20,9 +22,9 @@ describe('ArtworkTransformService.artworkBase', () => {
 			height: 400,
 			format: 'png',
 			fileSize: 204_800
-		}) as never;
+		}) as unknown as Artwork;
 		const parameters: IncludesArtworkParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artworkBase(mockOrm, artwork, parameters, user);
 
@@ -38,9 +40,9 @@ describe('ArtworkTransformService.artworkBase', () => {
 	test('sets created from createdAt timestamp', async () => {
 		const service = makeService();
 		const createdAt = new Date(1_700_000_000_000);
-		const artwork = makeArtwork({ createdAt }) as never;
+		const artwork = makeArtwork({ createdAt }) as unknown as Artwork;
 		const parameters: IncludesArtworkParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artworkBase(mockOrm, artwork, parameters, user);
 
@@ -49,9 +51,9 @@ describe('ArtworkTransformService.artworkBase', () => {
 
 	test('state is undefined when artworkIncState is false', async () => {
 		const service = makeService();
-		const artwork = makeArtwork() as never;
+		const artwork = makeArtwork() as unknown as Artwork;
 		const parameters: IncludesArtworkParameters = { artworkIncState: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artworkBase(mockOrm, artwork, parameters, user);
 
@@ -60,9 +62,9 @@ describe('ArtworkTransformService.artworkBase', () => {
 
 	test('state is included when artworkIncState is true', async () => {
 		const service = makeService();
-		const artwork = makeArtwork() as never;
+		const artwork = makeArtwork() as unknown as Artwork;
 		const parameters: IncludesArtworkParameters = { artworkIncState: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artworkBase(mockOrm, artwork, parameters, user);
 
@@ -76,7 +78,7 @@ describe('ArtworkTransformService.artworkBases', () => {
 	test('maps an empty list to empty array', async () => {
 		const service = makeService();
 		const parameters: IncludesArtworkParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artworkBases(mockOrm, [], parameters, user);
 
@@ -85,10 +87,10 @@ describe('ArtworkTransformService.artworkBases', () => {
 
 	test('transforms each artwork in the list', async () => {
 		const service = makeService();
-		const artwork1 = makeArtwork({ id: 'art-1', name: 'front.jpg' }) as never;
-		const artwork2 = makeArtwork({ id: 'art-2', name: 'back.jpg' }) as never;
+		const artwork1 = makeArtwork({ id: 'art-1', name: 'front.jpg' }) as unknown as Artwork;
+		const artwork2 = makeArtwork({ id: 'art-2', name: 'back.jpg' }) as unknown as Artwork;
 		const parameters: IncludesArtworkParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artworkBases(mockOrm, [artwork1, artwork2], parameters, user);
 

@@ -3,8 +3,10 @@ import { AlbumService } from '../../../src/entity/album/album.service.js';
 import { makeTrack } from '../shared/make-track.js';
 import { makeFolder } from '../shared/make-folder.js';
 import { makeAlbum } from '../shared/make-album.js';
+import type { Orm } from '../../../src/modules/engine/services/orm.service.js';
+import type { Album } from '../../../src/entity/album/album.js';
 
-const mockOrm = {} as never;
+const mockOrm = {} as unknown as Orm;
 
 function makeService() {
 	const service = new AlbumService();
@@ -18,7 +20,7 @@ function makeService() {
 describe('AlbumService.getImage', () => {
 	test('returns undefined when album has no folders and no tracks', async () => {
 		const { service } = makeService();
-		const album = makeAlbum() as never;
+		const album = makeAlbum() as unknown as Album;
 		const result = await service.getImage(mockOrm, album);
 		expect(result).toBeUndefined();
 	});
@@ -28,7 +30,7 @@ describe('AlbumService.getImage', () => {
 		const { service, trackService } = makeService();
 		trackService.getImage.mockResolvedValue(trackImage as never);
 		const track = makeTrack();
-		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, tracks: [track] }) as never;
+		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, tracks: [track] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -42,7 +44,7 @@ describe('AlbumService.getImage', () => {
 		trackService.getImage.mockResolvedValue(undefined as never);
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const folder = makeFolder();
-		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, folders: [folder] }) as never;
+		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, folders: [folder] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -55,7 +57,7 @@ describe('AlbumService.getImage', () => {
 		trackService.getImage.mockResolvedValue(undefined as never);
 		const folder = makeFolder();
 		const track = makeTrack();
-		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, folders: [folder], tracks: [track] }) as never;
+		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, folders: [folder], tracks: [track] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -69,7 +71,7 @@ describe('AlbumService.getImage', () => {
 		const shallow = makeFolder(1);
 		const deep = makeFolder(3);
 		const mid = makeFolder(2);
-		const album = makeAlbum({ folders: [shallow, deep, mid] }) as never;
+		const album = makeAlbum({ folders: [shallow, deep, mid] }) as unknown as Album;
 
 		await service.getImage(mockOrm, album);
 
@@ -87,7 +89,7 @@ describe('AlbumService.getImage', () => {
 			}
 			return;
 		}) as never);
-		const album = makeAlbum({ folders: [shallow, deep] }) as never;
+		const album = makeAlbum({ folders: [shallow, deep] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -101,7 +103,7 @@ describe('AlbumService.getImage', () => {
 		const { service, folderService } = makeService();
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const folder = makeFolder(2);
-		const album = makeAlbum({ folders: [folder] }) as never;
+		const album = makeAlbum({ folders: [folder] }) as unknown as Album;
 
 		await service.getImage(mockOrm, album);
 
@@ -115,7 +117,7 @@ describe('AlbumService.getImage', () => {
 		trackService.getImage.mockResolvedValue(trackImage as never);
 		const folder = makeFolder();
 		const track = makeTrack();
-		const album = makeAlbum({ folders: [folder], tracks: [track] }) as never;
+		const album = makeAlbum({ folders: [folder], tracks: [track] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -127,7 +129,7 @@ describe('AlbumService.getImage', () => {
 		const { service, trackService } = makeService();
 		trackService.getImage.mockResolvedValue(trackImage as never);
 		const track = makeTrack();
-		const album = makeAlbum({ tracks: [track] }) as never;
+		const album = makeAlbum({ tracks: [track] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -139,7 +141,7 @@ describe('AlbumService.getImage', () => {
 		const { service, folderService } = makeService();
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const folder = makeFolder();
-		const album = makeAlbum({ folders: [folder] }) as never;
+		const album = makeAlbum({ folders: [folder] }) as unknown as Album;
 
 		await service.getImage(mockOrm, album, 200, 'jpeg');
 
@@ -151,7 +153,7 @@ describe('AlbumService.getImage', () => {
 		const { service, trackService } = makeService();
 		trackService.getImage.mockResolvedValue(trackImage as never);
 		const track = makeTrack();
-		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, tracks: [track] }) as never;
+		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, tracks: [track] }) as unknown as Album;
 
 		await service.getImage(mockOrm, album, 300, 'png');
 
@@ -162,7 +164,7 @@ describe('AlbumService.getImage', () => {
 		const { service, trackService } = makeService();
 		trackService.getImage.mockResolvedValue(undefined as never);
 		const track = makeTrack();
-		const album = makeAlbum({ tracks: [track] }) as never;
+		const album = makeAlbum({ tracks: [track] }) as unknown as Album;
 
 		const result = await service.getImage(mockOrm, album);
 
@@ -175,7 +177,7 @@ describe('AlbumService.getImage', () => {
 		trackService.getImage.mockResolvedValue(trackImage as never);
 		const track1 = makeTrack('t1');
 		const track2 = makeTrack('t2');
-		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, tracks: [track1, track2] }) as never;
+		const album = makeAlbum({ series: { id: 'series-id', name: 'series' }, tracks: [track1, track2] }) as unknown as Album;
 
 		await service.getImage(mockOrm, album);
 

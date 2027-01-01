@@ -2,8 +2,10 @@ import { jest } from '@jest/globals';
 import { SeriesService } from '../../../src/entity/series/series.service.js';
 import { FolderType } from '../../../src/types/enums.js';
 import { makeSeries } from '../shared/make-series.js';
+import type { Orm } from '../../../src/modules/engine/services/orm.service.js';
+import type { Series } from '../../../src/entity/series/series.js';
 
-const mockOrm = {} as never;
+const mockOrm = {} as unknown as Orm;
 
 function makeService() {
 	const service = new SeriesService();
@@ -22,7 +24,7 @@ function makeSeriesFolder(folderType: FolderType, parent?: unknown) {
 describe('SeriesService.getImage', () => {
 	test('returns undefined when series has no folders', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 
 		const result = await service.getImage(mockOrm, series);
 
@@ -34,7 +36,7 @@ describe('SeriesService.getImage', () => {
 		const { service, folderService } = makeService();
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const artistFolder = makeSeriesFolder(FolderType.artist);
-		const series = makeSeries({ folders: [artistFolder] }) as never;
+		const series = makeSeries({ folders: [artistFolder] }) as unknown as Series;
 
 		const result = await service.getImage(mockOrm, series);
 
@@ -48,7 +50,7 @@ describe('SeriesService.getImage', () => {
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const artistFolder = makeSeriesFolder(FolderType.artist);
 		const albumFolder = makeSeriesFolder(FolderType.album, artistFolder);
-		const series = makeSeries({ folders: [albumFolder] }) as never;
+		const series = makeSeries({ folders: [albumFolder] }) as unknown as Series;
 
 		const result = await service.getImage(mockOrm, series);
 
@@ -64,7 +66,7 @@ describe('SeriesService.getImage', () => {
 			.mockResolvedValueOnce(folderImage as never);
 		const folder1 = makeSeriesFolder(FolderType.album);
 		const folder2 = makeSeriesFolder(FolderType.album);
-		const series = makeSeries({ folders: [folder1, folder2] }) as never;
+		const series = makeSeries({ folders: [folder1, folder2] }) as unknown as Series;
 
 		const result = await service.getImage(mockOrm, series);
 
@@ -75,7 +77,7 @@ describe('SeriesService.getImage', () => {
 		const { service, folderService } = makeService();
 		folderService.getImage.mockResolvedValue(undefined as never);
 		const folder = makeSeriesFolder(FolderType.album);
-		const series = makeSeries({ folders: [folder] }) as never;
+		const series = makeSeries({ folders: [folder] }) as unknown as Series;
 
 		const result = await service.getImage(mockOrm, series);
 
@@ -90,7 +92,7 @@ describe('SeriesService.getImage', () => {
 			.mockResolvedValueOnce(folderImage as never);
 		const folder1 = makeSeriesFolder(FolderType.album);
 		const folder2 = makeSeriesFolder(FolderType.album);
-		const series = makeSeries({ folders: [folder1, folder2] }) as never;
+		const series = makeSeries({ folders: [folder1, folder2] }) as unknown as Series;
 
 		const result = await service.getImage(mockOrm, series);
 
@@ -103,7 +105,7 @@ describe('SeriesService.getImage', () => {
 		const { service, folderService } = makeService();
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const artistFolder = makeSeriesFolder(FolderType.artist);
-		const series = makeSeries({ folders: [artistFolder] }) as never;
+		const series = makeSeries({ folders: [artistFolder] }) as unknown as Series;
 
 		await service.getImage(mockOrm, series, 300, 'webp');
 
@@ -115,7 +117,7 @@ describe('SeriesService.getImage', () => {
 		const { service, folderService } = makeService();
 		folderService.getImage.mockResolvedValue(folderImage as never);
 		const folder = makeSeriesFolder(FolderType.album);
-		const series = makeSeries({ folders: [folder] }) as never;
+		const series = makeSeries({ folders: [folder] }) as unknown as Series;
 
 		await service.getImage(mockOrm, series, 200, 'png');
 
@@ -124,7 +126,7 @@ describe('SeriesService.getImage', () => {
 
 	test('does not call folderService when no folders exist', async () => {
 		const { service, folderService } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 
 		await service.getImage(mockOrm, series);
 

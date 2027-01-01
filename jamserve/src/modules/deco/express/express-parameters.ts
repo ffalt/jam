@@ -69,7 +69,7 @@ export class ExpressParameters {
 				}
 				array = [s];
 			}
-			return array.map(String).filter((v: string) => {
+			return array.map(String).filter(v => {
 				if (v.length === 0 && !typeOptions.nullable) {
 					throw invalidParameterError(parameter.name);
 				}

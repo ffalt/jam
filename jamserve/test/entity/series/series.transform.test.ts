@@ -5,6 +5,8 @@ import { IncludesSeriesParameters } from '../../../src/entity/series/series.para
 import { makeMockOrm } from '../shared/make-orm.js';
 import { makeSeries } from '../shared/make-series.js';
 import { makeTransformService } from '../shared/make-transform-service.js';
+import type { Series } from '../../../src/entity/series/series.js';
+import type { User } from '../../../src/entity/user/user.js';
 
 const mockOrm = makeMockOrm();
 
@@ -15,9 +17,9 @@ function makeService() {
 describe('SeriesTransformService.seriesBase', () => {
 	test('returns core series fields', async () => {
 		const { service } = makeService();
-		const series = makeSeries({ albumTypes: [AlbumType.album, AlbumType.compilation] }) as never;
+		const series = makeSeries({ albumTypes: [AlbumType.album, AlbumType.compilation] }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -31,9 +33,9 @@ describe('SeriesTransformService.seriesBase', () => {
 	test('sets created from createdAt timestamp', async () => {
 		const { service } = makeService();
 		const createdAt = new Date(1_700_000_000_000);
-		const series = makeSeries({ createdAt }) as never;
+		const series = makeSeries({ createdAt }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -42,9 +44,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('albumCount is undefined when seriesIncAlbumCount is false', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncAlbumCount: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -53,9 +55,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('albumCount is included when seriesIncAlbumCount is true', async () => {
 		const { service } = makeService();
-		const series = makeSeries({ albumCount: 4 }) as never;
+		const series = makeSeries({ albumCount: 4 }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncAlbumCount: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -64,9 +66,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('trackCount is undefined when seriesIncTrackCount is false', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncTrackCount: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -75,9 +77,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('trackCount is included when seriesIncTrackCount is true', async () => {
 		const { service } = makeService();
-		const series = makeSeries({ trackCount: 12 }) as never;
+		const series = makeSeries({ trackCount: 12 }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncTrackCount: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -86,9 +88,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('trackIDs is undefined when seriesIncTrackIDs is false', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncTrackIDs: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -97,9 +99,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('trackIDs is included when seriesIncTrackIDs is true', async () => {
 		const { service } = makeService();
-		const series = makeSeries({ trackIds: ['t1', 't2', 't3'] }) as never;
+		const series = makeSeries({ trackIds: ['t1', 't2', 't3'] }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncTrackIDs: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -108,9 +110,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('albumIDs is undefined when seriesIncAlbumIDs is false', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncAlbumIDs: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -119,9 +121,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('albumIDs is included when seriesIncAlbumIDs is true', async () => {
 		const { service } = makeService();
-		const series = makeSeries({ albumIds: ['a1', 'a2'] }) as never;
+		const series = makeSeries({ albumIds: ['a1', 'a2'] }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncAlbumIDs: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -130,9 +132,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('state is undefined when seriesIncState is false', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncState: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -141,9 +143,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('state is included when seriesIncState is true', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncState: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -154,9 +156,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('info is undefined when seriesIncInfo is false', async () => {
 		const { service } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncInfo: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -165,9 +167,9 @@ describe('SeriesTransformService.seriesBase', () => {
 
 	test('info is fetched when seriesIncInfo is true', async () => {
 		const { service, metaData } = makeService();
-		const series = makeSeries() as never;
+		const series = makeSeries() as unknown as Series;
 		const parameters: IncludesSeriesParameters = { seriesIncInfo: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
@@ -180,7 +182,7 @@ describe('SeriesTransformService.seriesBases', () => {
 	test('maps an empty list to empty array', async () => {
 		const { service } = makeService();
 		const parameters: IncludesSeriesParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBases(mockOrm, [], parameters, user);
 
@@ -189,10 +191,10 @@ describe('SeriesTransformService.seriesBases', () => {
 
 	test('transforms each series in the list', async () => {
 		const { service } = makeService();
-		const series1 = makeSeries({ id: 's-1', name: 'Series 1' }) as never;
-		const series2 = makeSeries({ id: 's-2', name: 'Series 2' }) as never;
+		const series1 = makeSeries({ id: 's-1', name: 'Series 1' }) as unknown as Series;
+		const series2 = makeSeries({ id: 's-2', name: 'Series 2' }) as unknown as Series;
 		const parameters: IncludesSeriesParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.seriesBases(mockOrm, [series1, series2], parameters, user);
 

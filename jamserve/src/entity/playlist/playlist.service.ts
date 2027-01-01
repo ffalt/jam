@@ -26,7 +26,7 @@ export class PlaylistService {
 	}
 
 	async create(orm: Orm, parameters: PlaylistMutateParameters, user: User): Promise<Playlist> {
-		const playlist: Playlist = orm.Playlist.create({
+		const playlist = orm.Playlist.create({
 			name: parameters.name,
 			comment: parameters.comment,
 			isPublic: parameters.isPublic,

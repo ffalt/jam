@@ -73,9 +73,9 @@ export class SubsonicInternetRadioApi {
 			return Promise.reject(new SubsonicApiError(SubsonicFormatter.ERRORS.UNAUTH));
 		}
 		const radio = await orm.Radio.findOneOrFailByID(query.id);
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 		radio.name = query.name ?? radio.name;
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 		radio.url = query.streamUrl ?? radio.url;
 		radio.homepage = query.homepageUrl ?? radio.homepage;
 		await orm.Radio.persistAndFlush(radio);

@@ -1077,7 +1077,7 @@ const genreData = {
 
 let GenresSlugs: Record<string, string> | undefined; // will be build on first use
 
-export const Genres: Array<string> = genreData.list;
+export const Genres = genreData.list;
 
 function slugify(genre: string): string {
 	return genre.replaceAll(/[& \-.]/g, '').toLowerCase();

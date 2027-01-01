@@ -3,6 +3,7 @@ import { ArtworkResolver } from '../../../src/entity/artwork/artwork.resolver.js
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { mockUser } from '../shared/mock-data.js';
 import { makeArtwork } from '../shared/make-artwork.js';
+import type { ArtworksParametersQL } from '../../../src/entity/artwork/artwork.parameters.js';
 
 function makeContext() {
 	const orm = {
@@ -40,7 +41,7 @@ describe('ArtworkResolver.artwork (Query)', () => {
 describe('ArtworkResolver.artworks (Query)', () => {
 	test('uses searchFilter when no list type provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as unknown as ArtworksParametersQL;
 
 		const result = await resolver.artworks(arguments_, ctx);
 
@@ -51,7 +52,7 @@ describe('ArtworkResolver.artworks (Query)', () => {
 
 	test('uses findListFilter when list type is provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'seed-1' } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'seed-1' } as unknown as ArtworksParametersQL;
 
 		const result = await resolver.artworks(arguments_, ctx);
 
@@ -65,7 +66,7 @@ describe('ArtworkResolver.artworks (Query)', () => {
 		const filter = { types: ['front'] };
 		const order = [{ orderBy: 'name' }];
 		const page = { take: 5, skip: 0 };
-		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as never;
+		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as unknown as ArtworksParametersQL;
 
 		await resolver.artworks(arguments_, ctx);
 

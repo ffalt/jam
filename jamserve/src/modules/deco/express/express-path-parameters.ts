@@ -5,7 +5,7 @@ import { RestOptions } from './express-method.js';
 
 function validateCustomPathParameterValue(rElement: string | undefined, group: CustomPathParameterGroup, options: RestOptions): any {
 	const type = group.getType();
-	let value: string = rElement ?? '';
+	let value = rElement ?? '';
 	if (group.prefix) {
 		value = value.replace(group.prefix, '').trim();
 	}

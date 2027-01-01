@@ -1,5 +1,5 @@
 import FeedParser from 'feedparser';
-import iconvDefault, { Iconv as IconvType } from 'iconv-lite';
+import iconv from 'iconv-lite';
 import { parseDurationToMilliseconds, parseDurationToSeconds } from '../../utils/date-time.js';
 import fetch from 'node-fetch';
 import { filteringAgent } from '../../utils/filtering-agent.js';
@@ -7,8 +7,6 @@ import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
 import { Podcast } from './podcast.js';
 import { EpisodeChapter } from '../episode/episode.js';
-
-const iconv = iconvDefault as unknown as typeof IconvType;
 
 export interface PodcastTag {
 	title?: string;

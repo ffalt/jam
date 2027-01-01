@@ -4,7 +4,6 @@ import { FORMAT, TrackSyncronizedLyrics } from '../audio.format.js';
 import { AudioScanResult } from '../audio.module.js';
 import { flacToRawTag, id3v2ToFlacMetadata, rawTagToID3v2 } from '../metadata.js';
 import { Flac } from './flac/index.js';
-import { MetaWriteableDataBlock } from './flac/lib/block.writeable.js';
 import { TagFormatType } from '../../../types/enums.js';
 import { MediaTagRaw } from '../../../entity/tag/tag.model.js';
 import { TrackLyrics } from '../../../entity/track/track.model.js';
@@ -43,7 +42,7 @@ export class AudioModuleFLAC {
 
 	async write(filename: string, tag: MediaTagRaw): Promise<void> {
 		const id3 = rawTagToID3v2(tag);
-		const flacBlocks: Array<MetaWriteableDataBlock> = await id3v2ToFlacMetadata(id3, this.imageModule);
+		const flacBlocks = await id3v2ToFlacMetadata(id3, this.imageModule);
 		const flac = new Flac();
 		const exits = await fse.pathExists(`${filename}.bak`);
 		if (!exits) {

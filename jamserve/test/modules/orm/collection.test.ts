@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import { Collection } from '../../../src/modules/orm/helpers/collection.js';
+import type { AnyEntity } from '../../../src/modules/orm/typings.js';
 
 describe('Collection.hasID', () => {
 	test('reuses an ID index for repeated lookups', async () => {
@@ -16,7 +17,7 @@ describe('Collection.hasID', () => {
 		const owner = {
 			_source: source,
 			_em: { mapEntity: (_name: string, item: { id: string }) => item }
-		} as never;
+		} as unknown as AnyEntity;
 		const collection = new Collection<{ id: string }>(owner);
 		collection.manage({ name: 'items', typeOptions: {} } as never);
 
@@ -33,7 +34,7 @@ describe('Collection.hasID', () => {
 		const owner = {
 			_source: { getItemsORM: async () => [{ id: 'existing' }] },
 			_em: { mapEntity: (_name: string, item: { id: string }) => item }
-		} as never;
+		} as unknown as AnyEntity;
 		const collection = new Collection<{ id: string }>(owner);
 		collection.manage({ name: 'items', typeOptions: {} } as never);
 

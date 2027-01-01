@@ -84,7 +84,7 @@ export class AuthController {
 		const client: string = (typeof rawClient === 'string' ? rawClient.trim().slice(0, this.MAX_CLIENT_LENGTH) : '') || 'Unknown Client';
 		const token = credentials.jwt ? generateJWT(user.id, client, engine.config.env.jwt.secret, engine.config.env.jwt.maxAge) : undefined;
 		const refreshToken = token ? generateRefreshToken() : undefined;
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 		if (req.session) { // express session data obj
 			const session: SessionData = req.session as any;
 			session.client = client;

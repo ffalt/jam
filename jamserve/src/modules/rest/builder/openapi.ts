@@ -95,7 +95,7 @@ function buildOpenApiBase(version: string): OpenAPIObject {
 
 export function buildOpenApi(): OpenAPIObject {
 	const builder = new OpenApiBuilder(metadataStorage());
-	const openapi: OpenAPIObject = buildOpenApiBase(JAMAPI_VERSION);
+	const openapi = buildOpenApiBase(JAMAPI_VERSION);
 	const schemas: Schemas = {
 		ID: { type: 'string', format: 'uuid' },
 		JSON: { type: 'object' }

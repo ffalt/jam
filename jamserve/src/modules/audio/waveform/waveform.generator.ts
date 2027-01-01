@@ -7,12 +7,12 @@ import { WaveDataResponse, Waveform } from './waveform.class.js';
 
 export class WaveformGenerator {
 	async binary(filename: string): Promise<Buffer> {
-		const wf: Waveform = await this.generateWaveform(filename);
+		const wf = await this.generateWaveform(filename);
 		return wf.asBinary();
 	}
 
 	async json(filename: string): Promise<WaveDataResponse> {
-		const wf: Waveform = await this.generateWaveform(filename);
+		const wf = await this.generateWaveform(filename);
 		return wf.asJSON();
 	}
 
@@ -24,11 +24,11 @@ export class WaveformGenerator {
 	private async generateWaveform(filename: string): Promise<Waveform> {
 		const stream = fs.createReadStream(filename);
 		return new Promise<Waveform>((resolve, reject) => {
-			const wf: Waveform = new Waveform(stream, {
+			const wf = new Waveform(stream, {
 				samplesPerPixel: 256,
 				sampleRate: 44_100
 			});
-			wf.run((error?: unknown) => {
+			wf.run((error?) => {
 				if (error) {
 					reject(error as unknown);
 				} else {

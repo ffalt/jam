@@ -4,6 +4,7 @@ import { DBObjectType } from '../../../src/types/enums.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { makeArtist } from '../shared/make-artist.js';
 import { mockFolders, mockGenres, mockRoots, mockState, mockTracks, mockUser } from '../shared/mock-data.js';
+import type { ArtistsParametersQL, ArtistIndexParametersQL } from '../../../src/entity/artist/artist.parameters.js';
 
 const mockAlbumTracks = [{ id: 'track-3' }];
 const mockAlbums = [{ id: 'album-1' }];
@@ -54,7 +55,7 @@ describe('ArtistResolver.artist (Query)', () => {
 describe('ArtistResolver.artists (Query)', () => {
 	test('uses searchFilter when no list type provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: undefined, seed: undefined } as unknown as ArtistsParametersQL;
 
 		const result = await resolver.artists(arguments_, ctx);
 
@@ -65,7 +66,7 @@ describe('ArtistResolver.artists (Query)', () => {
 
 	test('uses findListFilter when list type is provided', async () => {
 		const { orm, ctx } = makeContext();
-		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'abc' } as never;
+		const arguments_ = { filter: {}, page: {}, order: [], list: 'random' as never, seed: 'abc' } as unknown as ArtistsParametersQL;
 
 		const result = await resolver.artists(arguments_, ctx);
 
@@ -79,7 +80,7 @@ describe('ArtistResolver.artists (Query)', () => {
 		const filter = { name: 'Pink Floyd' };
 		const order = [{ orderBy: 'name' }];
 		const page = { take: 10, skip: 0 };
-		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as never;
+		const arguments_ = { filter, page, order, list: undefined, seed: undefined } as unknown as ArtistsParametersQL;
 
 		await resolver.artists(arguments_, ctx);
 
@@ -91,7 +92,7 @@ describe('ArtistResolver.artistIndex (Query)', () => {
 	test('calls indexFilter with ignoreArticles and returns result', async () => {
 		const { orm, engine, ctx } = makeContext();
 		const filter = { name: 'P' };
-		const arguments_ = { filter } as never;
+		const arguments_ = { filter } as unknown as ArtistIndexParametersQL;
 
 		const result = await resolver.artistIndex(arguments_, ctx);
 

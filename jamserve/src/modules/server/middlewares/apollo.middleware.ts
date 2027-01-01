@@ -286,7 +286,7 @@ export class ApolloMiddleware {
 					res,
 					orm: this.orm.fork(),
 					engine: this.engine,
-					// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 					sessionID: req.session?.id,
 					user: req.user
 				};

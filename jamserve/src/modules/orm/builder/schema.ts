@@ -20,7 +20,7 @@ export class ModelBuilder {
 	private async buildColumnAttributeModel(field: PropertyMetadata, entity: EntityMetadata): Promise<DataType | ModelAttributeColumnOptions | undefined> {
 		const type = field.getType();
 		const options = field.typeOptions;
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 		if (type === ORM_ID && (options as PrimaryFieldOptions).primaryKey) {
 			return {
 				type: DataTypes.UUID,
@@ -86,7 +86,7 @@ export class ModelBuilder {
 		}
 		for (const sourceField of sourceEntity.fields) {
 			const options = sourceField.typeOptions as RelationOptions;
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 			if (options.relation) {
 				this.buildRelation(options, sourceEntity, sourceField, sourceModel);
 			}

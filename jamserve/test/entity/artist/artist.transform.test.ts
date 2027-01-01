@@ -5,6 +5,8 @@ import { makeArtist } from '../shared/make-artist.js';
 import { makeMockOrm } from '../shared/make-orm.js';
 import { makeTransformService } from '../shared/make-transform-service.js';
 import { jest } from '@jest/globals';
+import type { Artist } from '../../../src/entity/artist/artist.js';
+import type { User } from '../../../src/entity/user/user.js';
 
 const mockOrm = makeMockOrm();
 
@@ -15,9 +17,9 @@ function makeService() {
 describe('ArtistTransformService.artistBase', () => {
 	test('returns core artist fields', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ mbArtistID: 'mb-artist-id' }) as never;
+		const artist = makeArtist({ mbArtistID: 'mb-artist-id' }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -30,9 +32,9 @@ describe('ArtistTransformService.artistBase', () => {
 	test('sets created from createdAt timestamp', async () => {
 		const { service } = makeService();
 		const createdAt = new Date(1_700_000_000_000);
-		const artist = makeArtist({ createdAt }) as never;
+		const artist = makeArtist({ createdAt }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -41,9 +43,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('albumCount is undefined when artistIncAlbumCount is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncAlbumCount: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -52,9 +54,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('albumCount is included when artistIncAlbumCount is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ albumCount: 3 }) as never;
+		const artist = makeArtist({ albumCount: 3 }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncAlbumCount: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -63,9 +65,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('trackCount is undefined when artistIncTrackCount is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncTrackCount: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -74,9 +76,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('trackCount is included when artistIncTrackCount is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ trackCount: 5 }) as never;
+		const artist = makeArtist({ trackCount: 5 }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncTrackCount: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -85,9 +87,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('seriesCount is undefined when artistIncSeriesCount is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncSeriesCount: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -96,9 +98,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('seriesCount is included when artistIncSeriesCount is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ seriesCount: 2 }) as never;
+		const artist = makeArtist({ seriesCount: 2 }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncSeriesCount: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -107,9 +109,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('state is undefined when artistIncState is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncState: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -118,9 +120,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('state is included when artistIncState is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncState: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -131,9 +133,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('trackIDs is undefined when artistIncTrackIDs is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncTrackIDs: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -142,9 +144,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('trackIDs is included when artistIncTrackIDs is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ trackIds: ['t1', 't2'] }) as never;
+		const artist = makeArtist({ trackIds: ['t1', 't2'] }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncTrackIDs: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -153,9 +155,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('albumIDs is undefined when artistIncAlbumIDs is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncAlbumIDs: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -164,9 +166,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('albumIDs is included when artistIncAlbumIDs is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ albumIds: ['a1', 'a2'] }) as never;
+		const artist = makeArtist({ albumIds: ['a1', 'a2'] }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncAlbumIDs: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -175,9 +177,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('seriesIDs is undefined when artistIncSeriesIDs is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncSeriesIDs: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -186,9 +188,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('seriesIDs is included when artistIncSeriesIDs is true', async () => {
 		const { service } = makeService();
-		const artist = makeArtist({ seriesIds: ['s1'] }) as never;
+		const artist = makeArtist({ seriesIds: ['s1'] }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncSeriesIDs: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -197,9 +199,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('info is undefined when artistIncInfo is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncInfo: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -208,9 +210,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('info is fetched when artistIncInfo is true', async () => {
 		const { service, metaData } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncInfo: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -220,9 +222,9 @@ describe('ArtistTransformService.artistBase', () => {
 
 	test('genres is undefined when artistIncGenres is false', async () => {
 		const { service } = makeService();
-		const artist = makeArtist() as never;
+		const artist = makeArtist() as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncGenres: false };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -233,9 +235,9 @@ describe('ArtistTransformService.artistBase', () => {
 		const mockGenre = { id: 'g-1', name: 'Rock' };
 		const { service, Genre } = makeService();
 		Genre.genreBases.mockResolvedValue([mockGenre] as never);
-		const artist = makeArtist({ genres: [mockGenre] }) as never;
+		const artist = makeArtist({ genres: [mockGenre] }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = { artistIncGenres: true };
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
@@ -248,7 +250,7 @@ describe('ArtistTransformService.artistBases', () => {
 	test('maps an empty list to empty array', async () => {
 		const { service } = makeService();
 		const parameters: IncludesArtistParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBases(mockOrm, [], parameters, user);
 
@@ -257,10 +259,10 @@ describe('ArtistTransformService.artistBases', () => {
 
 	test('transforms each artist in the list', async () => {
 		const { service } = makeService();
-		const artist1 = makeArtist({ id: 'a-1', name: 'Artist 1' }) as never;
-		const artist2 = makeArtist({ id: 'a-2', name: 'Artist 2' }) as never;
+		const artist1 = makeArtist({ id: 'a-1', name: 'Artist 1' }) as unknown as Artist;
+		const artist2 = makeArtist({ id: 'a-2', name: 'Artist 2' }) as unknown as Artist;
 		const parameters: IncludesArtistParameters = {};
-		const user = { id: 'user-1' } as never;
+		const user = { id: 'user-1' } as unknown as User;
 
 		const result = await service.artistBases(mockOrm, [artist1, artist2], parameters, user);
 

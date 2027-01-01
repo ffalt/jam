@@ -40,7 +40,7 @@ export class ChatService {
 
 	async get(since?: number): Promise<Array<Chat>> {
 		await this.cleanOld();
-		let list: Array<Chat> = this.messages;
+		let list = this.messages;
 		if (since !== undefined && !Number.isNaN(since)) {
 			list = list.filter(message => message.created.valueOf() > since);
 		}

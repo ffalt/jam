@@ -85,7 +85,7 @@ export class AvatarGenerator {
 		}
 		const rng = seedrandom(id);
 		return this._parts
-			.map((partName: AvatarPart): string | undefined => {
+			.map((partName): string | undefined => {
 				const partVariants = variantParts[partName];
 				return partVariants ? partVariants[Math.floor(rng() * partVariants.length)] : undefined;
 			})

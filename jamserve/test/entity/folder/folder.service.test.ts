@@ -3,8 +3,9 @@ import { FolderService, getFolderDisplayArtwork } from '../../../src/entity/fold
 import { ArtworkImageType, FolderType } from '../../../src/types/enums.js';
 import { Artwork } from '../../../src/entity/artwork/artwork.js';
 import { Folder } from '../../../src/entity/folder/folder.js';
+import type { Orm } from '../../../src/modules/engine/services/orm.service.js';
 
-const mockOrm = {} as never;
+const mockOrm = {} as unknown as Orm;
 
 function createMockArtwork(name: string, types: Array<ArtworkImageType>, id = 'art-1', path = '/media/artist/album/'): Artwork {
 	return {

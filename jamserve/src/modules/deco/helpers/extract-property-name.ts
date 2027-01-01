@@ -16,7 +16,7 @@ export function extractParameters(function_: Function): Array<string> {
 // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
 export function extractPropertyName(prototype: Object, propertyKey: string, parameterIndex: number): string {
 	// Safely access the member on the prototype
-	const value: unknown = (prototype as Record<PropertyKey, unknown>)[propertyKey];
+	const value = (prototype as Record<PropertyKey, unknown>)[propertyKey];
 	// Ensure we only proceed if the value is a function
 	if (typeof value !== 'function') {
 		return '';

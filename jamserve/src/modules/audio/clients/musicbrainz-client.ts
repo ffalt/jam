@@ -31,16 +31,16 @@ export class MusicbrainzClient extends WebserviceJSONClient<MusicbrainzClientApi
 	};
 
 	private beautify(obj: Record<string, any>): Record<string, any> | undefined {
-		const walk = (o: Record<string, any> | undefined | null): Record<string, any> | undefined => {
+		const walk = (o: unknown): unknown => {
 			if ((o === null) || (o === undefined)) {
 				return;
 			}
 			if (Array.isArray(o)) {
-				return o.map((element: Record<string, any>) => walk(element)).filter((sub: any) => sub !== undefined);
+				return o.map(element => walk(element)).filter(sub => sub !== undefined);
 			}
 			if (typeof o === 'object') {
 				const result: Record<string, any> = {};
-				for (const [key, value] of Object.entries(o) as Array<[string, Record<string, any>]>) {
+				for (const [key, value] of Object.entries(o)) {
 					const sub = walk(value);
 					if (sub !== undefined) {
 						result[this.formatKey(key)] = sub;
@@ -50,7 +50,7 @@ export class MusicbrainzClient extends WebserviceJSONClient<MusicbrainzClientApi
 			}
 			return o;
 		};
-		return walk(obj);
+		return walk(obj) as Record<string, any> | undefined;
 	}
 
 	private concatSearchQuery(query: MusicbrainzClientApi.SearchQuery): string {

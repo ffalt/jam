@@ -35,7 +35,7 @@ export class ORM {
 
 	async updateSchema(): Promise<void> {
 		const queryInterface = this.sequelize.getQueryInterface();
-		let table: Record<string, ColumnDescription | undefined> | undefined = await this.findSchema(queryInterface, 'State');
+		let table = await this.findSchema(queryInterface, 'State');
 		if (table?.played && table.played.type !== 'INTEGER') {
 			await queryInterface.removeColumn('State', 'played');
 			await queryInterface.addColumn('State', 'played', { type: DataTypes.INTEGER, allowNull: true });

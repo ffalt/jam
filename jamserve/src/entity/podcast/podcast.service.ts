@@ -48,7 +48,7 @@ export class PodcastService {
 	}
 
 	async create(orm: Orm, url: string): Promise<Podcast> {
-		const podcast: Podcast = orm.Podcast.create({
+		const podcast = orm.Podcast.create({
 			lastCheck: new Date(),
 			url,
 			name: url,

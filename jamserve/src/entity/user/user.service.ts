@@ -175,7 +175,7 @@ export class UserService {
 		rolePodcast: boolean
 	): Promise<User> {
 		const hashAndSalt = await bcryptPassword(pass.trim());
-		const user: User = orm.User.create({ name, hash: hashAndSalt, email, roleAdmin, roleStream, roleUpload, rolePodcast });
+		const user = orm.User.create({ name, hash: hashAndSalt, email, roleAdmin, roleStream, roleUpload, rolePodcast });
 		await orm.User.persistAndFlush(user);
 		return user;
 	}

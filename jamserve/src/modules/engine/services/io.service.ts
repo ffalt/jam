@@ -149,7 +149,7 @@ export class IoService {
 	}
 
 	newRequest<Y extends WorkerRequestParameters>(mode: WorkerRequestMode, execute: (parameters: Y) => Promise<Changes>, parameters: Y): AdminChangeQueueInfo {
-		const request: IoRequest<Y> = (new IoRequest<Y>(this.generateRequestID(), mode, execute, parameters));
+		const request = (new IoRequest<Y>(this.generateRequestID(), mode, execute, parameters));
 		return this.addRequest<Y>(request);
 	}
 
