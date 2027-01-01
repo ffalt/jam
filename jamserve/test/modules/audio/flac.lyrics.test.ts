@@ -1,4 +1,4 @@
-import { describe, expect, jest, test } from '@jest/globals';
+import { describe, expect, vi, test } from 'vitest';
 import { AudioModuleFLAC } from '../../../src/modules/audio/formats/flac.module.js';
 import { ImageModule } from '../../../src/modules/image/image.module.js';
 import { MediaTagRaw } from '../../../src/entity/tag/tag.model.js';
@@ -17,8 +17,8 @@ describe('AudioModuleFLAC.writeLyrics', () => {
 
 	test('writes plain text to USLT and synced events to SYLT frame', async () => {
 		let writtenTag: MediaTagRaw | undefined;
-		jest.spyOn(flac, 'readRaw').mockResolvedValue({ version: 4, frames: {} });
-		jest.spyOn(flac, 'write').mockImplementation(async (_filename, tag) => {
+		vi.spyOn(flac, 'readRaw').mockResolvedValue({ version: 4, frames: {} });
+		vi.spyOn(flac, 'write').mockImplementation(async (_filename, tag) => {
 			writtenTag = tag;
 		});
 
@@ -47,15 +47,15 @@ describe('AudioModuleFLAC.writeLyrics', () => {
 
 	test('writes plain lyrics without SYLT frame and clears prior SYLT frames', async () => {
 		let writtenTag: MediaTagRaw | undefined;
-		jest.spyOn(flac, 'readRaw').mockResolvedValue({
+		vi.spyOn(flac, 'readRaw').mockResolvedValue({
 			version: 4,
 			frames: {
-				SYLT: [{ id: 'SYLT', value: {} }],
-				ULT: [{ id: 'ULT', value: {} }],
-				SLT: [{ id: 'SLT', value: {} }]
+				SYLT: [{ id: 'SYLT', value: { id: 'lyrics', language: 'eng', timestampFormat: 2, contentType: 1, events: [] } }],
+				ULT: [{ id: 'ULT', value: { id: 'lyrics', language: 'eng', text: 'old' } }],
+				SLT: [{ id: 'SLT', value: { id: 'lyrics', language: 'eng', timestampFormat: 2, contentType: 1, events: [] } }]
 			}
 		});
-		jest.spyOn(flac, 'write').mockImplementation(async (_filename, tag) => {
+		vi.spyOn(flac, 'write').mockImplementation(async (_filename, tag) => {
 			writtenTag = tag;
 		});
 
@@ -72,8 +72,8 @@ describe('AudioModuleFLAC.writeLyrics', () => {
 
 	test('prefers explicit plain lyrics for USLT while keeping SYLT from syncedLyrics', async () => {
 		let writtenTag: MediaTagRaw | undefined;
-		jest.spyOn(flac, 'readRaw').mockResolvedValue({ version: 4, frames: {} });
-		jest.spyOn(flac, 'write').mockImplementation(async (_filename, tag) => {
+		vi.spyOn(flac, 'readRaw').mockResolvedValue({ version: 4, frames: {} });
+		vi.spyOn(flac, 'write').mockImplementation(async (_filename, tag) => {
 			writtenTag = tag;
 		});
 
@@ -88,7 +88,7 @@ describe('AudioModuleFLAC.writeLyrics', () => {
 	});
 
 	test('does nothing without lyrics', async () => {
-		const writeSpy = jest.spyOn(flac, 'write').mockResolvedValue();
+		const writeSpy = vi.spyOn(flac, 'write').mockResolvedValue();
 		await flac.writeLyrics('test.flac', {});
 		expect(writeSpy).not.toHaveBeenCalled();
 	});
@@ -157,7 +157,7 @@ describe('AudioModuleFLAC tag and comment roundtrip', () => {
 
 	test('extractTagSyncedLyrics returns structured synced lyrics', async () => {
 		const flac = new AudioModuleFLAC({} as ImageModule);
-		jest.spyOn(Flac.prototype, 'read').mockResolvedValue({
+		vi.spyOn(Flac.prototype, 'read').mockResolvedValue({
 			comment: {
 				vendor: 'jamserve',
 				tag: {

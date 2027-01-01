@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { artWorkImageNameToType } from '../../src/utils/artwork-type.js';
 import { ArtworkImageType } from '../../src/types/enums.js';
 

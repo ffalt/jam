@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import nock from 'nock';
 import { MusicbrainzClient, REQUEST_INTERVAL_MS } from '../../../src/modules/audio/clients/musicbrainz-client.js';
 import { MusicBrainzLookupType } from '../../../src/types/enums.js';

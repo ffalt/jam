@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { chunks, collectChunked, ID_CHUNK_SIZE } from '../../src/utils/chunks.js';
 
 function ids(count: number): Array<string> {

@@ -1,4 +1,4 @@
-import { describe, expect, test, jest, beforeEach } from '@jest/globals';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import { BaseCompressStream } from '../../src/utils/compress-base-stream.js';
 import { CompressFolderStream } from '../../src/utils/compress-folder-stream.js';
 import { CompressListStream } from '../../src/utils/compress-list-stream.js';
@@ -52,22 +52,22 @@ describe('Compress Stream Classes', () => {
 
 			// Mock express response
 			const mockResponse = {
-				contentType: jest.fn(),
-				setHeader: jest.fn(),
-				on: jest.fn((event: string, callback: () => void) => {
+				contentType: vi.fn(),
+				setHeader: vi.fn(),
+				on: vi.fn((event: string, callback: () => void) => {
 					if (event === 'finish') {
 						callback();
 					}
 					return mockResponse;
 				}),
-				pipe: jest.fn()
+				pipe: vi.fn()
 			} as unknown as express.Response;
 
 			// Mock archiver
 			const mockArchiver = {
-				on: jest.fn().mockReturnThis(),
-				pipe: jest.fn().mockReturnThis(),
-				finalize: jest.fn().mockResolvedValue(undefined as never)
+				on: vi.fn().mockReturnThis(),
+				pipe: vi.fn().mockReturnThis(),
+				finalize: vi.fn().mockResolvedValue(undefined as never)
 			};
 
 			stream.mockArchiver = mockArchiver as unknown as Archive;
@@ -87,21 +87,21 @@ describe('Compress Stream Classes', () => {
 			const stream = new TestCompressStream('my-archive', 'tar');
 
 			const mockResponse = {
-				contentType: jest.fn(),
-				setHeader: jest.fn(),
-				on: jest.fn((event: string, callback: () => void) => {
+				contentType: vi.fn(),
+				setHeader: vi.fn(),
+				on: vi.fn((event: string, callback: () => void) => {
 					if (event === 'finish') {
 						callback();
 					}
 					return mockResponse;
 				}),
-				pipe: jest.fn()
+				pipe: vi.fn()
 			} as unknown as express.Response;
 
 			const mockArchiver = {
-				on: jest.fn().mockReturnThis(),
-				pipe: jest.fn().mockReturnThis(),
-				finalize: jest.fn().mockResolvedValue(undefined as never)
+				on: vi.fn().mockReturnThis(),
+				pipe: vi.fn().mockReturnThis(),
+				finalize: vi.fn().mockResolvedValue(undefined as never)
 			};
 
 			stream.mockArchiver = mockArchiver as unknown as Archive;
@@ -135,7 +135,7 @@ describe('Compress Stream Classes', () => {
 
 			// Mock archiver
 			const mockArchiver = {
-				directory: jest.fn()
+				directory: vi.fn()
 			};
 
 			// Call run method
@@ -166,7 +166,7 @@ describe('Compress Stream Classes', () => {
 
 			// Mock archiver
 			const mockArchiver = {
-				file: jest.fn()
+				file: vi.fn()
 			};
 
 			// Call run method

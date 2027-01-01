@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { BookmarkResolver } from '../../../src/entity/bookmark/bookmark.resolver.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { makeBookmark } from '../shared/make-bookmark.js';
@@ -11,8 +11,8 @@ const mockBookmarkData = { id: 'bookmark-1' };
 function makeContext(user = mockUser) {
 	const orm = {
 		Bookmark: {
-			oneOrFail: jest.fn().mockResolvedValue(mockBookmarkData as never),
-			searchFilter: jest.fn().mockResolvedValue({ items: [], total: 0 } as never)
+			oneOrFail: vi.fn().mockResolvedValue(mockBookmarkData as never),
+			searchFilter: vi.fn().mockResolvedValue({ items: [], total: 0 } as never)
 		}
 	};
 	const context = { orm, user } as unknown as Context;

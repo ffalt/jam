@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { SeriesTransformService } from '../../../src/entity/series/series.transform.js';
 import { AlbumType, DBObjectType } from '../../../src/types/enums.js';
 import { IncludesSeriesParameters } from '../../../src/entity/series/series.parameters.js';
@@ -150,7 +150,7 @@ describe('SeriesTransformService.seriesBase', () => {
 		const result = await service.seriesBase(mockOrm, series, parameters, user);
 
 		expect(result.state).toBeDefined();
-		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof jest.fn> } }).State.findOrCreate)
+		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof vi.fn> } }).State.findOrCreate)
 			.toHaveBeenCalledWith('series-1', DBObjectType.series, 'user-1');
 	});
 
@@ -230,8 +230,8 @@ describe('SeriesTransformService.seriesIndex', () => {
 		const seriesItem = {
 			id: 'series-99',
 			name: 'The Dark Tower',
-			albums: { count: jest.fn().mockResolvedValue(7 as never) },
-			tracks: { count: jest.fn().mockResolvedValue(50 as never) }
+			albums: { count: vi.fn().mockResolvedValue(7 as never) },
+			tracks: { count: vi.fn().mockResolvedValue(50 as never) }
 		} as never;
 		const indexResult = {
 			groups: [{ name: 'T', items: [seriesItem] }]
@@ -254,8 +254,8 @@ describe('SeriesTransformService.seriesIndex', () => {
 		const makeIndexSeries = (id: string, name: string) => ({
 			id,
 			name,
-			albums: { count: jest.fn().mockResolvedValue(0 as never) },
-			tracks: { count: jest.fn().mockResolvedValue(0 as never) }
+			albums: { count: vi.fn().mockResolvedValue(0 as never) },
+			tracks: { count: vi.fn().mockResolvedValue(0 as never) }
 		});
 		const indexResult = {
 			groups: [

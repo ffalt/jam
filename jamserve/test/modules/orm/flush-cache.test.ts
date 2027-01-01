@@ -1,7 +1,7 @@
 import tmp from 'tmp';
 import fse from 'fs-extra';
 import { Transaction } from 'sequelize';
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindMockConfig, DBConfigs, getTestContainer } from '../../mock/mock.config.js';
 import { OrmService } from '../../../src/modules/engine/services/orm.service.js';
 import { ConfigService } from '../../../src/modules/engine/services/config.service.js';
@@ -26,14 +26,14 @@ describe.each(DBConfigs)('EntityManager.flush cache with %o', db => {
 	});
 
 	afterEach(async () => {
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 		await ormService.stop();
 		await fse.remove(dir.name);
 	});
 
 	const readBeforeCommit = (read: () => Promise<unknown>): void => {
 		const commit = Transaction.prototype.commit;
-		jest.spyOn(Transaction.prototype, 'commit').mockImplementationOnce(async function (this: Transaction) {
+		vi.spyOn(Transaction.prototype, 'commit').mockImplementationOnce(async function (this: Transaction) {
 			await read();
 			await commit.call(this);
 		});

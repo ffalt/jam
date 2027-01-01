@@ -4,7 +4,7 @@ import { IncludesArtistParameters } from '../../../src/entity/artist/artist.para
 import { makeArtist } from '../shared/make-artist.js';
 import { makeMockOrm } from '../shared/make-orm.js';
 import { makeTransformService } from '../shared/make-transform-service.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import type { Artist } from '../../../src/entity/artist/artist.js';
 import type { User } from '../../../src/entity/user/user.js';
 
@@ -127,7 +127,7 @@ describe('ArtistTransformService.artistBase', () => {
 		const result = await service.artistBase(mockOrm, artist, parameters, user);
 
 		expect(result.state).toBeDefined();
-		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof jest.fn> } }).State.findOrCreate)
+		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof vi.fn> } }).State.findOrCreate)
 			.toHaveBeenCalledWith('artist-1', DBObjectType.artist, 'user-1');
 	});
 
@@ -298,8 +298,8 @@ describe('ArtistTransformService.artistIndex', () => {
 		const artistItem = {
 			id: 'artist-99',
 			name: 'Pink Floyd',
-			albums: { count: jest.fn().mockResolvedValue(5 as never) },
-			tracks: { count: jest.fn().mockResolvedValue(42 as never) }
+			albums: { count: vi.fn().mockResolvedValue(5 as never) },
+			tracks: { count: vi.fn().mockResolvedValue(42 as never) }
 		} as never;
 		const indexResult = {
 			groups: [{ name: 'P', items: [artistItem] }]
@@ -322,8 +322,8 @@ describe('ArtistTransformService.artistIndex', () => {
 		const makeIndexArtist = (id: string, name: string) => ({
 			id,
 			name,
-			albums: { count: jest.fn().mockResolvedValue(0 as never) },
-			tracks: { count: jest.fn().mockResolvedValue(0 as never) }
+			albums: { count: vi.fn().mockResolvedValue(0 as never) },
+			tracks: { count: vi.fn().mockResolvedValue(0 as never) }
 		});
 		const indexResult = {
 			groups: [

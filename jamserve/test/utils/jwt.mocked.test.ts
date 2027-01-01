@@ -1,25 +1,25 @@
-import { describe, expect, test, jest } from '@jest/globals';
+import { describe, expect, test, vi } from 'vitest';
 import { generateJWT, jwtHash, JWTPayload } from '../../src/utils/jwt.js';
 import jwt from 'jsonwebtoken';
 
-jest.mock('jsonwebtoken', () => ({
-	sign: jest.fn()
+vi.mock('jsonwebtoken', () => ({
+	default: { sign: vi.fn() }
 }));
 
 describe('JWT functions', () => {
 	beforeEach(() => {
-		jest.clearAllMocks();
+		vi.clearAllMocks();
 	});
 
 	describe('generateJWT', () => {
 		beforeEach(() => {
-			jest.spyOn(jwt, 'sign').mockImplementation(() => 'generated_token');
+			vi.spyOn(jwt, 'sign').mockImplementation(() => 'generated_token');
 			// Mock Date.now() to return a fixed timestamp
-			jest.spyOn(Date, 'now').mockReturnValue(1_600_000_000_000); // 2020-09-13T12:26:40.000Z
+			vi.spyOn(Date, 'now').mockReturnValue(1_600_000_000_000); // 2020-09-13T12:26:40.000Z
 		});
 
 		afterEach(() => {
-			jest.restoreAllMocks();
+			vi.restoreAllMocks();
 		});
 
 		test('should generate a JWT token with user ID and client', () => {
@@ -75,17 +75,17 @@ describe('JWT functions', () => {
 
 	describe('Integration tests', () => {
 		beforeAll(() => {
-			jest.restoreAllMocks();
+			vi.restoreAllMocks();
 		});
 
-		test('should generate a valid JWT token that can be verified', () => {
+		test('should generate a valid JWT token that can be verified', async () => {
 			const userId = 'user123';
 			const client = 'web';
 			const secret = 'test_secret';
 			const maxAge = 3_600_000; // 1 hour
 
 			// Use the real jsonwebtoken module since the top-level mock replaces the cached module
-			const realJwt = jest.requireActual<typeof jwt>('jsonwebtoken');
+			const { default: realJwt } = await vi.importActual<{ default: typeof jwt }>('jsonwebtoken');
 
 			// Use real sign to generate a valid token
 			const tokenData: JWTPayload = { id: userId, client, exp: Math.floor((Date.now() + maxAge) / 1000) };

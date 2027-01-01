@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { ArtworkTransformService } from '../../../src/entity/artwork/artwork.transform.js';
 import { ArtworkImageType, DBObjectType } from '../../../src/types/enums.js';
 import { IncludesArtworkParameters } from '../../../src/entity/artwork/artwork.parameters.js';
@@ -69,7 +69,7 @@ describe('ArtworkTransformService.artworkBase', () => {
 		const result = await service.artworkBase(mockOrm, artwork, parameters, user);
 
 		expect(result.state).toBeDefined();
-		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof jest.fn> } }).State.findOrCreate)
+		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof vi.fn> } }).State.findOrCreate)
 			.toHaveBeenCalledWith('artwork-1', DBObjectType.artwork, 'user-1');
 	});
 });

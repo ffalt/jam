@@ -70,7 +70,7 @@ name = "eslint"
 prefix = "jamserve"
 version = "10.15.0"
 package_file = "package.json"
-package_filters = ["eslint", "jest"]
+package_filters = ["eslint", "vitest"]
 
 [[triage]]
 match.file_patterns = ["jamberry/**"]

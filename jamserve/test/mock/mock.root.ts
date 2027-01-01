@@ -8,7 +8,7 @@ import { extendSpecMockTrack, MockTrack } from './mock.track.js';
 import { Changes } from '../../src/modules/engine/worker/changes.js';
 import { Orm } from '../../src/modules/engine/services/orm.service.js';
 import { StateHelper } from '../../src/entity/state/state.helper.js';
-import { expect } from '@jest/globals';
+import { expect } from 'vitest';
 
 export interface MockSpecRoot extends MockSpecFolder {
 	id: string;

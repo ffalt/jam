@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 import { getMaxAge, getMaxAgeOrNever } from '../../src/utils/max-age.js';
 
 describe('getMaxAgeOrNever', () => {

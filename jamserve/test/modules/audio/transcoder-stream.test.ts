@@ -2,7 +2,7 @@ import { PassThrough } from 'node:stream';
 import { TranscoderStream } from '../../../src/modules/audio/transcoder/transcoder-stream.js';
 import { AudioFormatType } from '../../../src/types/enums.js';
 import { clearBinCache } from '../../../src/utils/which.js';
-import { beforeEach } from '@jest/globals';
+import { beforeEach } from 'vitest';
 
 afterEach(() => {
 	clearBinCache();

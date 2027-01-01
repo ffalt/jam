@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { WebserviceClient } from '../../src/utils/webservice-client.js';
 
 class ProbeClient extends WebserviceClient {

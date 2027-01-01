@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { extractParameters } from '../../../../src/modules/deco/helpers/extract-property-name.js';
 
 describe('$args', () => {

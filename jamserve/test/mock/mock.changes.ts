@@ -2,7 +2,7 @@ import { Changes, ChangeSet } from '../../src/modules/engine/worker/changes.js';
 import { MockRoot, validateMock } from './mock.root.js';
 import { WorkerService } from '../../src/modules/engine/services/worker.service.js';
 import { Orm } from '../../src/modules/engine/services/orm.service.js';
-import { expect } from '@jest/globals';
+import { expect } from 'vitest';
 
 function validateChangeSet(_name: string, changeSet: ChangeSet<any>, added: number, updated: number, removed: number) {
 	expect(changeSet.added.size).toBe(added); // `New ${name} count doesnt match`

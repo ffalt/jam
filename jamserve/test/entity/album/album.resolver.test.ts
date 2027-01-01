@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AlbumResolver } from '../../../src/entity/album/album.resolver.js';
 import { DBObjectType } from '../../../src/types/enums.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
@@ -11,13 +11,13 @@ const mockArtist = { id: 'artist-1', name: 'Pink Floyd' };
 function makeContext() {
 	const orm = {
 		Album: {
-			oneOrFailByID: jest.fn().mockResolvedValue({ id: 'album-1' } as never),
-			findListFilter: jest.fn().mockResolvedValue({ items: [], total: 0 } as never),
-			searchFilter: jest.fn().mockResolvedValue({ items: [], total: 0 } as never),
-			indexFilter: jest.fn().mockResolvedValue({ groups: [] } as never)
+			oneOrFailByID: vi.fn().mockResolvedValue({ id: 'album-1' } as never),
+			findListFilter: vi.fn().mockResolvedValue({ items: [], total: 0 } as never),
+			searchFilter: vi.fn().mockResolvedValue({ items: [], total: 0 } as never),
+			indexFilter: vi.fn().mockResolvedValue({ groups: [] } as never)
 		},
 		State: {
-			findOrCreate: jest.fn().mockResolvedValue(mockState as never)
+			findOrCreate: vi.fn().mockResolvedValue(mockState as never)
 		}
 	};
 	const context = { orm, user: mockUser } as unknown as Context;

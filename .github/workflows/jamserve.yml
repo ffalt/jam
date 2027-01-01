@@ -47,6 +47,8 @@ jobs:
       - run: npm ci
       - name: Try to build
         run: npm run build
+      - name: Type-check tests
+        run: npm run test:types
       - name: Test
         if: github.event_name == 'pull_request'
         run: npm run test

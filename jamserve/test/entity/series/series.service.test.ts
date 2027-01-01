@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { SeriesService } from '../../../src/entity/series/series.service.js';
 import { FolderType } from '../../../src/types/enums.js';
 import { makeSeries } from '../shared/make-series.js';
@@ -9,7 +9,7 @@ const mockOrm = {} as unknown as Orm;
 
 function makeService() {
 	const service = new SeriesService();
-	const folderService = { getImage: jest.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
+	const folderService = { getImage: vi.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
 	(service as never as { folderService: unknown }).folderService = folderService;
 	return { service, folderService };
 }
@@ -17,7 +17,7 @@ function makeService() {
 function makeSeriesFolder(folderType: FolderType, parent?: unknown) {
 	return {
 		folderType,
-		parent: { get: jest.fn().mockResolvedValue(parent as never) }
+		parent: { get: vi.fn().mockResolvedValue(parent as never) }
 	};
 }
 

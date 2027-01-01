@@ -28,7 +28,8 @@ export function bindMockConfig(dataPath: string, db: ENVConfigDB, withAdmin: boo
 			jwt: { maxAge: 800_000, refreshMaxAge: 1_600_000, secret: 'secret' },
 			session: { proxy: false, maxAge: 800_000, absoluteMaxAge: 3_200_000, secret: 'secret', secure: false, allowedCookieDomains: [] },
 			db,
-			paths: { data: dataPath, frontend: './static/jamberry' }
+			paths: { data: dataPath, frontend: './static/jamberry' },
+			lyrics: { writeSidecar: false }
 		};
 
 		rateLimits = {

@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { DebouncePromises } from '../../src/utils/debounce-promises.js';
 
 describe('DebouncePromises', () => {

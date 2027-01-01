@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, afterEach, jest } from '@jest/globals';
+import { describe, expect, test, beforeEach, afterEach, vi } from 'vitest';
 import { IDFolderCache } from '../../src/utils/id-file-cache.js';
 import fse from 'fs-extra';
 import path from 'node:path';
@@ -70,8 +70,8 @@ describe('IDFolderCache', () => {
 			await fse.writeFile(cachefile, 'test content');
 
 			// Mock the debounce isPending and append methods
-			const pendingSpy = jest.spyOn(cache['cacheDebounce'], 'isPending').mockReturnValue(true);
-			const appendSpy = jest.spyOn(cache['cacheDebounce'], 'append').mockResolvedValue({
+			const pendingSpy = vi.spyOn(cache['cacheDebounce'], 'isPending').mockReturnValue(true);
+			const appendSpy = vi.spyOn(cache['cacheDebounce'], 'append').mockResolvedValue({
 				file: { filename: cachefile, name: cacheID }
 			});
 
@@ -95,7 +95,7 @@ describe('IDFolderCache', () => {
 			const cachefile = path.join(temporaryDir.name, cacheID);
 
 			// Mock the build function
-			const build = jest.fn(async (filename: string) => {
+			const build = vi.fn(async (filename: string) => {
 				await fse.writeFile(filename, 'test content');
 			});
 
@@ -119,7 +119,7 @@ describe('IDFolderCache', () => {
 			await fse.writeFile(cachefile, 'test content');
 
 			// Mock the build function
-			const build = jest.fn(async () => {
+			const build = vi.fn(async () => {
 				// This should not be called
 			});
 
@@ -136,13 +136,13 @@ describe('IDFolderCache', () => {
 			const cachefile = path.join(temporaryDir.name, cacheID);
 
 			// Mock the debounce methods
-			const pendingSpy = jest.spyOn(cache['cacheDebounce'], 'isPending').mockReturnValue(true);
-			const appendSpy = jest.spyOn(cache['cacheDebounce'], 'append').mockResolvedValue({
+			const pendingSpy = vi.spyOn(cache['cacheDebounce'], 'isPending').mockReturnValue(true);
+			const appendSpy = vi.spyOn(cache['cacheDebounce'], 'append').mockResolvedValue({
 				file: { filename: cachefile, name: cacheID }
 			});
 
 			// Mock the build function
-			const build = jest.fn(async () => {
+			const build = vi.fn(async () => {
 				// This should not be called
 			});
 
@@ -162,12 +162,12 @@ describe('IDFolderCache', () => {
 
 		test('should handle build errors', async () => {
 			// Mock the build function to throw an error
-			const build = jest.fn(async () => {
+			const build = vi.fn(async () => {
 				throw new Error('Build error');
 			});
 
 			// Mock the debounce reject method
-			const rejectSpy = jest.spyOn(cache['cacheDebounce'], 'reject');
+			const rejectSpy = vi.spyOn(cache['cacheDebounce'], 'reject');
 
 			await expect(cache.get('123', { size: 100, format: 'jpg' }, build))
 				.rejects.toThrow('Build error');

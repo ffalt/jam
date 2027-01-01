@@ -1,4 +1,4 @@
-import { describe, expect, jest, test } from '@jest/globals';
+import { describe, expect, vi, test } from 'vitest';
 import { MetadataService } from '../../../src/entity/metadata/metadata.service.js';
 import type { Orm } from '../../../src/modules/engine/services/orm.service.js';
 import type { Track } from '../../../src/entity/track/track.js';
@@ -26,13 +26,13 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
 		const orm = {} as Orm;
 
-		jest.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({
+		vi.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({
 			lyrics: 'Plain lyrics',
 			syncedLyrics: '[00:01.00]Synced lyrics',
 			source: 'https://lrclib.net/api/get/12345'
@@ -60,14 +60,14 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track2.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
 		const orm = {} as Orm;
 
-		jest.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
-		jest.spyOn(service, 'lyricsOVHByTrackTag').mockResolvedValue({
+		vi.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
+		vi.spyOn(service, 'lyricsOVHByTrackTag').mockResolvedValue({
 			lyrics: 'OVH lyrics',
 			source: 'https://api.lyrics.ovh/v1/Another%20Artist/Another%20Track'
 		});
@@ -92,13 +92,13 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track3.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
 		const orm = {} as Orm;
 
-		jest.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({
+		vi.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({
 			lyrics: 'Fallback lrclib lyrics'
 		});
 
@@ -122,12 +122,12 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track4.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
-		jest.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
-		jest.spyOn(service, 'lyricsOVHByTrackTag').mockResolvedValue({});
+		vi.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
+		vi.spyOn(service, 'lyricsOVHByTrackTag').mockResolvedValue({});
 
 		const result = await service.lyricsByTrack({} as Orm, mockTrack);
 		expect(result).toEqual({ entries: [] });
@@ -146,7 +146,7 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track6.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
@@ -169,7 +169,7 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track7.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
@@ -189,11 +189,11 @@ describe('MetadataService.lyricsByTrack', () => {
 			fileName: 'track5.mp3',
 			path: '/music',
 			tag: {
-				get: jest.fn().mockResolvedValue(mockTag as never)
+				get: vi.fn().mockResolvedValue(mockTag as never)
 			}
 		} as unknown as Track;
 
-		const lrclib = jest.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
+		const lrclib = vi.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
 		lrclib.mockClear();
 
 		const result = await service.lyricsByTrack({} as Orm, mockTrack);
@@ -220,7 +220,7 @@ describe('MetadataService.lyricsByTrack', () => {
 				fileName: `${id}.mp3`,
 				path: '/music',
 				tag: {
-					get: jest.fn().mockResolvedValue(mockTag as never)
+					get: vi.fn().mockResolvedValue(mockTag as never)
 				}
 			} as unknown as Track;
 		}
@@ -267,11 +267,11 @@ describe('MetadataService.lyricsByTrack', () => {
 				id: 'track-12',
 				fileName: 'track12.mp3',
 				path: '/music',
-				tag: { get: jest.fn().mockResolvedValue(mockTag as never) }
+				tag: { get: vi.fn().mockResolvedValue(mockTag as never) }
 			} as unknown as Track;
 
-			jest.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
-			jest.spyOn(service, 'lyricsOVHByTrackTag').mockResolvedValue({});
+			vi.spyOn(service, 'lyricsLrcLibByTrackTag').mockResolvedValue({});
+			vi.spyOn(service, 'lyricsOVHByTrackTag').mockResolvedValue({});
 
 			const result = await service.lyricsByTrack({} as Orm, mockTrack, { lyricsIncPlain: false });
 			expect(result.entries).toEqual([]);

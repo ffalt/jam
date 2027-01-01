@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { bcryptPassword, bcryptComparePassword } from '../../src/utils/bcrypt.js';
 
 describe('bcrypt functions', () => {

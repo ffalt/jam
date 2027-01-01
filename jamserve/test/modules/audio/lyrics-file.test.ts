@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import fse from 'fs-extra';
 import path from 'node:path';
 import { addLyricsHeader, BYTE_ORDER_MARK, durationToSeconds, lyricsFromText, lyricsSidecarCandidates, readLyricsSidecar, readLyricsSidecarSources, writeLyricsSidecar } from '../../../src/modules/audio/lyrics-file.js';

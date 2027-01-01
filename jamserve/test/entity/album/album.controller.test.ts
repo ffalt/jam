@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AlbumController } from '../../../src/entity/album/album.controller.js';
 import { TrackOrderFields } from '../../../src/types/enums.js';
 import { AlbumFilterParameters, AlbumOrderParameters, IncludesAlbumChildrenParameters, IncludesAlbumParameters } from '../../../src/entity/album/album.parameters.js';
@@ -13,33 +13,33 @@ const mockAlbumPage = { items: [mockAlbumDTO], total: 1, offset: 0, take: 20 };
 function makeContext() {
 	const orm = {
 		Album: {
-			oneOrFailByID: jest.fn().mockResolvedValue(mockAlbum as never),
-			indexFilter: jest.fn().mockResolvedValue(mockAlbumIndex as never),
-			findListTransformFilter: jest.fn().mockResolvedValue(mockAlbumPage as never),
-			searchTransformFilter: jest.fn().mockResolvedValue(mockAlbumPage as never),
-			findIDsFilter: jest.fn().mockResolvedValue(['album-1'] as never)
+			oneOrFailByID: vi.fn().mockResolvedValue(mockAlbum as never),
+			indexFilter: vi.fn().mockResolvedValue(mockAlbumIndex as never),
+			findListTransformFilter: vi.fn().mockResolvedValue(mockAlbumPage as never),
+			searchTransformFilter: vi.fn().mockResolvedValue(mockAlbumPage as never),
+			findIDsFilter: vi.fn().mockResolvedValue(['album-1'] as never)
 		},
 		Track: {
-			searchTransformFilter: jest.fn().mockResolvedValue(mockTrackPage as never)
+			searchTransformFilter: vi.fn().mockResolvedValue(mockTrackPage as never)
 		}
 	};
 	const engine = {
 		transform: {
-			album: jest.fn().mockResolvedValue(mockAlbumDTO as never),
+			album: vi.fn().mockResolvedValue(mockAlbumDTO as never),
 			Album: {
-				albumIndex: jest.fn().mockResolvedValue(mockAlbumIndex as never)
+				albumIndex: vi.fn().mockResolvedValue(mockAlbumIndex as never)
 			},
 			Track: {
-				trackBase: jest.fn().mockResolvedValue(mockTrackDTO as never),
-				trackBases: jest.fn().mockResolvedValue([mockTrackDTO] as never)
+				trackBase: vi.fn().mockResolvedValue(mockTrackDTO as never),
+				trackBases: vi.fn().mockResolvedValue([mockTrackDTO] as never)
 			}
 		},
 		metadata: {
 			extInfo: {
-				byAlbum: jest.fn().mockResolvedValue(mockInfo as never)
+				byAlbum: vi.fn().mockResolvedValue(mockInfo as never)
 			},
 			similarTracks: {
-				byAlbum: jest.fn().mockResolvedValue({ items: [mockTrackDTO], total: 1, offset: 0, take: 20 } as never)
+				byAlbum: vi.fn().mockResolvedValue({ items: [mockTrackDTO], total: 1, offset: 0, take: 20 } as never)
 			}
 		}
 	};
@@ -322,8 +322,8 @@ describe('AlbumController.similarTracks', () => {
 	test('merges pagination from similar tracks result', async () => {
 		const { engine, ctx } = makeContext();
 		const similarResult = { items: [], total: 42, offset: 10, take: 5 };
-		(engine.metadata.similarTracks.byAlbum as ReturnType<typeof jest.fn>).mockResolvedValue(similarResult as never);
-		(engine.transform.Track.trackBases as ReturnType<typeof jest.fn>).mockResolvedValue([] as never);
+		(engine.metadata.similarTracks.byAlbum as ReturnType<typeof vi.fn>).mockResolvedValue(similarResult as never);
+		(engine.transform.Track.trackBases as ReturnType<typeof vi.fn>).mockResolvedValue([] as never);
 
 		const result = await controller.similarTracks('album-1', {}, emptyTrackParameters, ctx);
 

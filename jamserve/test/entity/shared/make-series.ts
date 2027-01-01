@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AlbumType } from '../../../src/types/enums.js';
 
 export function makeSeries({
@@ -25,31 +25,31 @@ export function makeSeries({
 		createdAt,
 		albumTypes,
 		artist: {
-			getOrFail: jest.fn().mockResolvedValue(artist as never),
-			get: jest.fn().mockResolvedValue(artist as never),
-			id: jest.fn().mockReturnValue(artist.id)
+			getOrFail: vi.fn().mockResolvedValue(artist as never),
+			get: vi.fn().mockResolvedValue(artist as never),
+			id: vi.fn().mockReturnValue(artist.id)
 		},
 		tracks: {
-			getItems: jest.fn().mockResolvedValue(tracks as never),
-			count: jest.fn().mockResolvedValue(resolvedTrackCount as never),
-			getIDs: jest.fn().mockResolvedValue(trackIds as never)
+			getItems: vi.fn().mockResolvedValue(tracks as never),
+			count: vi.fn().mockResolvedValue(resolvedTrackCount as never),
+			getIDs: vi.fn().mockResolvedValue(trackIds as never)
 		},
 		albums: {
-			getItems: jest.fn().mockResolvedValue(albums as never),
-			count: jest.fn().mockResolvedValue(resolvedAlbumCount as never),
-			getIDs: jest.fn().mockResolvedValue(albumIds as never)
+			getItems: vi.fn().mockResolvedValue(albums as never),
+			count: vi.fn().mockResolvedValue(resolvedAlbumCount as never),
+			getIDs: vi.fn().mockResolvedValue(albumIds as never)
 		},
 		genres: {
-			getItems: jest.fn().mockResolvedValue(genres as never),
-			count: jest.fn().mockResolvedValue(genres.length as never)
+			getItems: vi.fn().mockResolvedValue(genres as never),
+			count: vi.fn().mockResolvedValue(genres.length as never)
 		},
 		roots: {
-			getItems: jest.fn().mockResolvedValue(roots as never),
-			count: jest.fn().mockResolvedValue((roots as Array<unknown>).length as never)
+			getItems: vi.fn().mockResolvedValue(roots as never),
+			count: vi.fn().mockResolvedValue((roots as Array<unknown>).length as never)
 		},
 		folders: {
-			getItems: jest.fn().mockResolvedValue(folders as never),
-			count: jest.fn().mockResolvedValue((folders as Array<unknown>).length as never)
+			getItems: vi.fn().mockResolvedValue(folders as never),
+			count: vi.fn().mockResolvedValue((folders as Array<unknown>).length as never)
 		}
 	};
 }

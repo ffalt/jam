@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AlbumTransformService } from '../../../src/entity/album/album.transform.js';
 import { AlbumType, DBObjectType } from '../../../src/types/enums.js';
 import { IncludesAlbumParameters } from '../../../src/entity/album/album.parameters.js';
@@ -93,7 +93,7 @@ describe('AlbumTransformService.albumBase', () => {
 		const result = await service.albumBase(mockOrm, album, parameters, user);
 
 		expect(result.state).toBeDefined();
-		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof jest.fn> } }).State.findOrCreate)
+		expect((mockOrm as never as { State: { findOrCreate: ReturnType<typeof vi.fn> } }).State.findOrCreate)
 			.toHaveBeenCalledWith('album-1', DBObjectType.album, 'user-1');
 	});
 
@@ -243,7 +243,7 @@ describe('AlbumTransformService.albumIndex', () => {
 		const albumItem = {
 			...makeAlbum({ id: 'album-99', name: 'The Wall', artist }),
 			artist: {
-				get: jest.fn().mockResolvedValue(artist as never)
+				get: vi.fn().mockResolvedValue(artist as never)
 			}
 		} as never;
 		const indexResult = {
@@ -267,8 +267,8 @@ describe('AlbumTransformService.albumIndex', () => {
 		const albumItem = {
 			...makeAlbum({ id: 'album-x', name: 'Orphan' }),
 			artist: {
-				get: jest.fn().mockResolvedValue(undefined as never),
-				id: jest.fn().mockReturnValue(undefined)
+				get: vi.fn().mockResolvedValue(undefined as never),
+				id: vi.fn().mockReturnValue(undefined)
 			}
 		} as never;
 		const indexResult = { groups: [{ name: 'O', items: [albumItem] }] };
@@ -284,8 +284,8 @@ describe('AlbumTransformService.albumIndex', () => {
 		const albumItem = {
 			...makeAlbum({ id: 'album-y', name: 'Partial' }),
 			artist: {
-				get: jest.fn().mockResolvedValue(undefined as never),
-				id: jest.fn().mockReturnValue('ref-artist-id')
+				get: vi.fn().mockResolvedValue(undefined as never),
+				id: vi.fn().mockReturnValue('ref-artist-id')
 			}
 		} as never;
 		const indexResult = { groups: [{ name: 'P', items: [albumItem] }] };
@@ -301,7 +301,7 @@ describe('AlbumTransformService.albumIndex', () => {
 		const albumItem = {
 			...makeAlbum({ trackCount: 3, artist }),
 			artist: {
-				get: jest.fn().mockResolvedValue(artist as never)
+				get: vi.fn().mockResolvedValue(artist as never)
 			}
 		} as never;
 		const indexResult = { groups: [{ name: 'T', items: [albumItem] }] };
@@ -316,11 +316,11 @@ describe('AlbumTransformService.albumIndex', () => {
 		const artist = makeArtistReference();
 		const album1 = {
 			...makeAlbum({ id: 'a1', name: 'Alpha', artist }),
-			artist: { get: jest.fn().mockResolvedValue(artist as never) }
+			artist: { get: vi.fn().mockResolvedValue(artist as never) }
 		} as never;
 		const album2 = {
 			...makeAlbum({ id: 'b1', name: 'Beta', artist }),
-			artist: { get: jest.fn().mockResolvedValue(artist as never) }
+			artist: { get: vi.fn().mockResolvedValue(artist as never) }
 		} as never;
 		const indexResult = {
 			groups: [

@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 export function makeTransformService<T extends object>(
 	ServiceClass: new () => T,
@@ -6,16 +6,16 @@ export function makeTransformService<T extends object>(
 ) {
 	const service = new ServiceClass();
 	const metaData = {
-		extInfo: { [extensionInfoKey]: jest.fn().mockResolvedValue({ description: 'mock info' } as never) }
+		extInfo: { [extensionInfoKey]: vi.fn().mockResolvedValue({ description: 'mock info' } as never) }
 	};
 	const Genre = {
-		genreBases: jest.fn().mockResolvedValue([] as never)
+		genreBases: vi.fn().mockResolvedValue([] as never)
 	};
 	(service as never as { metaData: unknown }).metaData = metaData;
 	(service as never as { Genre: unknown }).Genre = Genre;
 	return {
 		service,
-		metaData: metaData as { extInfo: Record<string, ReturnType<typeof jest.fn>> },
+		metaData: metaData as { extInfo: Record<string, ReturnType<typeof vi.fn>> },
 		Genre
 	};
 }

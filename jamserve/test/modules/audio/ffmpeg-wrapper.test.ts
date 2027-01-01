@@ -1,7 +1,7 @@
 import { PassThrough, Readable } from 'node:stream';
 import ffmpeg from '../../../src/modules/audio/tools/ffmpeg.js';
 import { clearBinCache } from '../../../src/utils/which.js';
-import { beforeEach } from '@jest/globals';
+import { beforeEach } from 'vitest';
 
 afterEach(() => {
 	clearBinCache();

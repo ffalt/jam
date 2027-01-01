@@ -1,14 +1,14 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 export interface MockCollection<T> {
-	getItems: ReturnType<typeof jest.fn>;
-	count: ReturnType<typeof jest.fn>;
+	getItems: ReturnType<typeof vi.fn>;
+	count: ReturnType<typeof vi.fn>;
 	items?: Array<T>;
 }
 
 export function makeMockCollection<T>(items: Array<T>): MockCollection<T> {
 	return {
-		getItems: jest.fn().mockResolvedValue(items as never),
-		count: jest.fn().mockResolvedValue(items.length as never)
+		getItems: vi.fn().mockResolvedValue(items as never),
+		count: vi.fn().mockResolvedValue(items.length as never)
 	};
 }

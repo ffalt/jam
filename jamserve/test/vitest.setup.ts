@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { configureLogger } from '../src/utils/logger.js';
 import nock from 'nock';
-import { afterAll, beforeEach, afterEach } from '@jest/globals';
+import { afterAll, beforeEach, afterEach } from 'vitest';
 
 configureLogger('none');
 

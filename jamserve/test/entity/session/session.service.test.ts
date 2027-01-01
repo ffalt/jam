@@ -1,4 +1,4 @@
-import { jest, describe, expect, test } from '@jest/globals';
+import { vi, describe, expect, test } from 'vitest';
 import { Op } from 'sequelize';
 import { SessionService } from '../../../src/entity/session/session.service.js';
 
@@ -6,11 +6,11 @@ function makeService(removedCount: number) {
 	const service = new SessionService();
 	const orm = {
 		Session: {
-			removeByQueryAndFlush: jest.fn().mockResolvedValue(removedCount as never)
+			removeByQueryAndFlush: vi.fn().mockResolvedValue(removedCount as never)
 		}
 	};
 	(service as never as { ormService: unknown }).ormService = { fork: () => orm };
-	const notify = { clearCache: jest.fn().mockResolvedValue(undefined as never), evict: jest.fn() };
+	const notify = { clearCache: vi.fn().mockResolvedValue(undefined as never), evict: vi.fn() };
 	service.registerNotify(notify);
 	return { service, orm, notify };
 }

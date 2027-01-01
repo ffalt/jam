@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { TrackController } from '../../../src/entity/track/track.controller.js';
 import type { Context } from '../../../src/modules/engine/rest/context.js';
 import { mockUser } from '../shared/mock-data.js';
@@ -21,23 +21,23 @@ describe('TrackController lyricsEmbed & rawTagSet format validation', () => {
 
 		const orm = {
 			Track: {
-				oneOrFailByID: jest.fn().mockResolvedValue(mockTrack as never)
+				oneOrFailByID: vi.fn().mockResolvedValue(mockTrack as never)
 			}
 		};
 
 		const engine = {
 			audio: {
-				isWriteSupported: jest.fn((name: string) => name.endsWith('.mp3') || name.endsWith('.flac')),
-				isWriteRawTagSupported: jest.fn((name: string) => name.endsWith('.mp3') || name.endsWith('.flac')),
-				isWriteLyricsSupported: jest.fn((name: string) => name.endsWith('.mp3') || name.endsWith('.flac'))
+				isWriteSupported: vi.fn((name: string) => name.endsWith('.mp3') || name.endsWith('.flac')),
+				isWriteRawTagSupported: vi.fn((name: string) => name.endsWith('.mp3') || name.endsWith('.flac')),
+				isWriteLyricsSupported: vi.fn((name: string) => name.endsWith('.mp3') || name.endsWith('.flac'))
 			},
 			metadata: {
-				lyricsByTrack: jest.fn().mockResolvedValue(lyricsData as never)
+				lyricsByTrack: vi.fn().mockResolvedValue(lyricsData as never)
 			},
 			io: {
 				track: {
-					embedLyrics: jest.fn().mockResolvedValue({ id: 'job-1' } as never),
-					writeTags: jest.fn().mockResolvedValue({ id: 'job-2' } as never)
+					embedLyrics: vi.fn().mockResolvedValue({ id: 'job-1' } as never),
+					writeTags: vi.fn().mockResolvedValue({ id: 'job-2' } as never)
 				}
 			}
 		};

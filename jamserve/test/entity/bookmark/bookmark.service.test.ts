@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { BookmarkService } from '../../../src/entity/bookmark/bookmark.service.js';
 import { DBObjectType } from '../../../src/types/enums.js';
 import type { User } from '../../../src/entity/user/user.js';
@@ -12,18 +12,18 @@ function makeService() {
 function makeOrm({ existingBookmark = null as unknown, streamResult = null as unknown } = {}) {
 	const newBookmark = {
 		comment: undefined as string | undefined,
-		track: { set: jest.fn().mockResolvedValue(undefined as never) },
-		episode: { set: jest.fn().mockResolvedValue(undefined as never) },
-		user: { set: jest.fn().mockResolvedValue(undefined as never) }
+		track: { set: vi.fn().mockResolvedValue(undefined as never) },
+		episode: { set: vi.fn().mockResolvedValue(undefined as never) },
+		user: { set: vi.fn().mockResolvedValue(undefined as never) }
 	};
 	const orm = {
 		Bookmark: {
-			findOne: jest.fn().mockResolvedValue(existingBookmark as never),
-			create: jest.fn().mockReturnValue(newBookmark),
-			persistAndFlush: jest.fn().mockResolvedValue(undefined as never),
-			removeByQueryAndFlush: jest.fn().mockResolvedValue(undefined as never)
+			findOne: vi.fn().mockResolvedValue(existingBookmark as never),
+			create: vi.fn().mockReturnValue(newBookmark),
+			persistAndFlush: vi.fn().mockResolvedValue(undefined as never),
+			removeByQueryAndFlush: vi.fn().mockResolvedValue(undefined as never)
 		},
-		findInStreamTypes: jest.fn().mockResolvedValue(streamResult as never)
+		findInStreamTypes: vi.fn().mockResolvedValue(streamResult as never)
 	};
 	return { orm, newBookmark };
 }

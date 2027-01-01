@@ -7,7 +7,7 @@ import supertest from 'supertest';
 import { bindMockConfig, DBConfigs, getTestContainer } from './mock/mock.config.js';
 import { waitEngineStart } from './mock/mock.engine.js';
 import TestAgent from 'supertest/lib/agent.js';
-import { describe, it, beforeAll, afterAll } from '@jest/globals';
+import { describe, it, beforeAll, afterAll } from 'vitest';
 
 function downloadZip(req: TestAgent<supertest.Test>, url: string, done: (error?: Error | string) => void): void {
 	req.get(url)
@@ -97,6 +97,18 @@ function downloadContent(req: TestAgent<supertest.Test>, url: string, contentTyp
 		});
 }
 
+function waitForDone(run: (done: (error?: Error | string) => void) => void): Promise<void> {
+	return new Promise<void>((resolve, reject) => {
+		run(error => {
+			if (error) {
+				reject(error instanceof Error ? error : new Error(error));
+				return;
+			}
+			resolve();
+		});
+	});
+}
+
 describe('Generators', () => {
 	let server: Server;
 	let dir: tmp.DirResult;
@@ -121,17 +133,25 @@ describe('Generators', () => {
 	});
 
 	describe('must download', () => {
-		it('angular-client.zip', done => {
-			downloadZip(request, '/docs/angular-client.zip', done);
+		it('angular-client.zip', async () => {
+			await waitForDone(done => {
+				downloadZip(request, '/docs/angular-client.zip', done);
+			});
 		});
-		it('axios-client.zip', done => {
-			downloadZip(request, '/docs/axios-client.zip', done);
+		it('axios-client.zip', async () => {
+			await waitForDone(done => {
+				downloadZip(request, '/docs/axios-client.zip', done);
+			});
 		});
-		it('openapi.json', done => {
-			downloadJSON(request, '/docs/openapi.json', done);
+		it('openapi.json', async () => {
+			await waitForDone(done => {
+				downloadJSON(request, '/docs/openapi.json', done);
+			});
 		});
-		it('schema.graphql', done => {
-			downloadContent(request, '/docs/schema.graphql', /application\/graphql/, done);
+		it('schema.graphql', async () => {
+			await waitForDone(done => {
+				downloadContent(request, '/docs/schema.graphql', /application\/graphql/, done);
+			});
 		});
 	});
 });

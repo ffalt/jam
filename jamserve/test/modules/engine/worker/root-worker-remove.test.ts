@@ -1,16 +1,16 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 import { RootWorker } from '../../../../src/modules/engine/worker/tasks/root.js';
 import { Changes } from '../../../../src/modules/engine/worker/changes.js';
 
 describe('RootWorker.remove', () => {
 	it('collects removed ids in batches without loading full entities', async () => {
-		const trackFindIDs = jest.fn<(options: unknown) => Promise<Array<string>>>()
+		const trackFindIDs = vi.fn<(options: unknown) => Promise<Array<string>>>()
 			.mockResolvedValueOnce(['t1', 't2'])
 			.mockResolvedValueOnce([]);
-		const folderFindIDs = jest.fn<(options: unknown) => Promise<Array<string>>>()
+		const folderFindIDs = vi.fn<(options: unknown) => Promise<Array<string>>>()
 			.mockResolvedValueOnce(['f1', 'f2'])
 			.mockResolvedValueOnce([]);
-		const artworkFindIDs = jest.fn<(options: unknown) => Promise<Array<string>>>()
+		const artworkFindIDs = vi.fn<(options: unknown) => Promise<Array<string>>>()
 			.mockResolvedValueOnce(['a1', 'a2']);
 
 		const orm = {
@@ -38,13 +38,13 @@ describe('RootWorker.remove', () => {
 		const secondTrackBatch = ['t1001'];
 		const firstFolderBatch = Array.from({ length: 1000 }, (_, index) => `f${index + 1}`);
 		const secondFolderBatch = ['f1001'];
-		const trackFindIDs = jest.fn<(options: unknown) => Promise<Array<string>>>()
+		const trackFindIDs = vi.fn<(options: unknown) => Promise<Array<string>>>()
 			.mockResolvedValueOnce(firstTrackBatch)
 			.mockResolvedValueOnce(secondTrackBatch);
-		const folderFindIDs = jest.fn<(options: unknown) => Promise<Array<string>>>()
+		const folderFindIDs = vi.fn<(options: unknown) => Promise<Array<string>>>()
 			.mockResolvedValueOnce(firstFolderBatch)
 			.mockResolvedValueOnce(secondFolderBatch);
-		const artworkFindIDs = jest.fn<(options: unknown) => Promise<Array<string>>>()
+		const artworkFindIDs = vi.fn<(options: unknown) => Promise<Array<string>>>()
 			.mockResolvedValueOnce(['a1'])
 			.mockResolvedValueOnce(['a2']);
 

@@ -2,9 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "rootDir": ".",
-    "module": "es2020",
-    "moduleResolution": "node16",
-    "types": ["node", "jest"]
+    "noEmit": true,
+    "skipLibCheck": true,
+    "typeRoots": ["node_modules/@types", "node_modules", "src/@types", "src/types"],
+    "types": ["node", "vitest/globals"]
   },
   "include": [
     "deploy.ts",

@@ -16,7 +16,7 @@ import path from 'node:path';
 import { buildMockRoot, MockRoot, writeAndStoreExternalMedia, writeAndStoreMock } from './mock/mock.root.js';
 import { OpenAPISpecObject } from 'openapi-validator';
 import TestAgent from 'supertest/lib/agent.js';
-import { describe, expect, beforeAll, afterAll, it } from '@jest/globals';
+import { describe, expect, beforeAll, afterAll, it } from 'vitest';
 
 const apiPrefix = `/jam/${JAMAPI_URL_VERSION}/`;
 const roles = [UserRole.admin, UserRole.podcast, UserRole.upload, UserRole.stream];

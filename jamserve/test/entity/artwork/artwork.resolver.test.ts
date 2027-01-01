@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { ArtworkResolver } from '../../../src/entity/artwork/artwork.resolver.js';
 import type { Context } from '../../../src/modules/server/middlewares/apollo.context.js';
 import { mockUser } from '../shared/mock-data.js';
@@ -8,9 +8,9 @@ import type { ArtworksParametersQL } from '../../../src/entity/artwork/artwork.p
 function makeContext() {
 	const orm = {
 		Artwork: {
-			oneOrFailByID: jest.fn().mockResolvedValue({ id: 'artwork-1' } as never),
-			findListFilter: jest.fn().mockResolvedValue({ items: [], total: 0 } as never),
-			searchFilter: jest.fn().mockResolvedValue({ items: [], total: 0 } as never)
+			oneOrFailByID: vi.fn().mockResolvedValue({ id: 'artwork-1' } as never),
+			findListFilter: vi.fn().mockResolvedValue({ items: [], total: 0 } as never),
+			searchFilter: vi.fn().mockResolvedValue({ items: [], total: 0 } as never)
 		}
 	};
 	const context = { orm, user: mockUser } as unknown as Context;

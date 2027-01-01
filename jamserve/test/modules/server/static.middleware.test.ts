@@ -3,7 +3,7 @@ import fse from 'fs-extra';
 import path from 'node:path';
 import supertest from 'supertest';
 import nock from 'nock';
-import { describe, expect, beforeAll, beforeEach, afterAll, it } from '@jest/globals';
+import { describe, expect, beforeAll, beforeEach, afterAll, it } from 'vitest';
 import { staticMiddleware } from '../../../src/modules/server/middlewares/static.middleware.js';
 import { ConfigService } from '../../../src/modules/engine/services/config.service.js';
 

@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { ArtistService } from '../../../src/entity/artist/artist.service.js';
 import { MUSICBRAINZ_VARIOUS_ARTISTS_ID } from '../../../src/types/consts.js';
 import { AlbumType, FolderType } from '../../../src/types/enums.js';
@@ -7,7 +7,7 @@ import { makeFolderOrm } from '../shared/make-orm.js';
 
 function makeService() {
 	const service = new ArtistService();
-	const folderService = { getImage: jest.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
+	const folderService = { getImage: vi.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
 	(service as never as { folderService: unknown }).folderService = folderService;
 	return { service, folderService };
 }

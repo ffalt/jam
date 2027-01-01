@@ -1,4 +1,4 @@
-import { describe, expect, test, jest, beforeEach, afterEach } from '@jest/globals';
+import { describe, expect, test, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 import {
 	durationToMilliseconds,
 	parseDurationToMilliseconds,
@@ -159,10 +159,10 @@ describe('date-time utilities', () => {
 	});
 
 	describe('minutesAgo', () => {
-		let dateSpy: jest.Spied<typeof Date.now>;
+		let dateSpy: MockInstance<typeof Date.now>;
 
 		beforeEach(() => {
-			dateSpy = jest.spyOn(Date, 'now');
+			dateSpy = vi.spyOn(Date, 'now');
 		});
 
 		afterEach(() => {
@@ -232,10 +232,10 @@ describe('date-time utilities', () => {
 	});
 
 	describe('nowMinusMilliseconds', () => {
-		let dateSpy: jest.Spied<typeof Date.now>;
+		let dateSpy: MockInstance<typeof Date.now>;
 
 		beforeEach(() => {
-			dateSpy = jest.spyOn(Date, 'now');
+			dateSpy = vi.spyOn(Date, 'now');
 		});
 
 		afterEach(() => {

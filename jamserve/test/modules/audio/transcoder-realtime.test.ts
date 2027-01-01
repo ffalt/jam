@@ -5,7 +5,7 @@ import { ffmpegAvailable, generateSineWav, convertToMp3, temporaryDirectory as e
 import { TranscoderStream } from '../../../src/modules/audio/transcoder/transcoder-stream.js';
 import { AudioFormatType } from '../../../src/types/enums.js';
 import { clearBinCache } from '../../../src/utils/which.js';
-import { beforeEach } from '@jest/globals';
+import { beforeEach } from 'vitest';
 
 const TMPDIR = path.join(os.tmpdir(), 'jamserve-integration');
 

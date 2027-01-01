@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChangesWorker } from '../../../../src/modules/engine/worker/changes-worker.js';
 import { Changes } from '../../../../src/modules/engine/worker/changes.js';
 import { MetaMerger } from '../../../../src/modules/engine/worker/merge-meta.js';
@@ -6,20 +6,20 @@ import { MetaMerger } from '../../../../src/modules/engine/worker/merge-meta.js'
 function makeTrackEntry(mediaDuration: number) {
 	return {
 		track: {
-			get: jest.fn<() => Promise<any>>().mockResolvedValue({
-				tag: { get: jest.fn<() => Promise<any>>().mockResolvedValue({ mediaDuration }) }
+			get: vi.fn<() => Promise<any>>().mockResolvedValue({
+				tag: { get: vi.fn<() => Promise<any>>().mockResolvedValue({ mediaDuration }) }
 			})
 		},
-		episode: { get: jest.fn<() => Promise<any>>().mockResolvedValue(undefined) }
+		episode: { get: vi.fn<() => Promise<any>>().mockResolvedValue(undefined) }
 	};
 }
 
 function makeEpisodeEntry(mediaDuration: number) {
 	return {
-		track: { get: jest.fn<() => Promise<any>>().mockResolvedValue(undefined) },
+		track: { get: vi.fn<() => Promise<any>>().mockResolvedValue(undefined) },
 		episode: {
-			get: jest.fn<() => Promise<any>>().mockResolvedValue({
-				tag: { get: jest.fn<() => Promise<any>>().mockResolvedValue({ mediaDuration }) }
+			get: vi.fn<() => Promise<any>>().mockResolvedValue({
+				tag: { get: vi.fn<() => Promise<any>>().mockResolvedValue({ mediaDuration }) }
 			})
 		}
 	};
@@ -28,8 +28,8 @@ function makeEpisodeEntry(mediaDuration: number) {
 function makeEmptyEntry(playlistId = 'pl-1') {
 	return {
 		playlist: { id: () => playlistId },
-		track: { get: jest.fn<() => Promise<any>>().mockResolvedValue(undefined) },
-		episode: { get: jest.fn<() => Promise<any>>().mockResolvedValue(undefined) }
+		track: { get: vi.fn<() => Promise<any>>().mockResolvedValue(undefined) },
+		episode: { get: vi.fn<() => Promise<any>>().mockResolvedValue(undefined) }
 	};
 }
 
@@ -37,25 +37,25 @@ function makeOrm(overrides: Record<string, unknown> = {}) {
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-return
 	return {
 		Bookmark: {
-			findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
-			removeLaterByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+			findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
+			removeLaterByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 		},
 		PlaylistEntry: {
-			findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
-			findByIDs: jest.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([]),
-			removeLater: jest.fn<(entity: unknown) => void>()
+			findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
+			findByIDs: vi.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([]),
+			removeLater: vi.fn<(entity: unknown) => void>()
 		},
 		State: {
-			findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
-			removeLaterByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+			findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
+			removeLaterByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 		},
 		Playlist: {
-			findByIDs: jest.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([]),
-			persistLater: jest.fn<(entity: unknown) => void>()
+			findByIDs: vi.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([]),
+			persistLater: vi.fn<(entity: unknown) => void>()
 		},
 		em: {
-			hasChanges: jest.fn<() => boolean>().mockReturnValue(false),
-			flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+			hasChanges: vi.fn<() => boolean>().mockReturnValue(false),
+			flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 		},
 		...overrides
 	} as any;
@@ -64,14 +64,14 @@ function makeOrm(overrides: Record<string, unknown> = {}) {
 function makeWorker() {
 	const worker = Object.create(ChangesWorker.prototype) as ChangesWorker;
 	(worker as any).imageModule = {
-		clearImageCacheByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+		clearImageCacheByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 	};
 	(worker as any).audioModule = {
-		clearCacheByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+		clearCacheByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 	};
 	(worker as any).ormService = {
-		fork: jest.fn<(autoCommit: boolean) => unknown>(),
-		clearCache: jest.fn<() => void>()
+		fork: vi.fn<(autoCommit: boolean) => unknown>(),
+		clearCache: vi.fn<() => void>()
 	};
 	return worker;
 }
@@ -81,9 +81,9 @@ function makeWorker() {
 describe('ChangesWorker.start', () => {
 	it('forks the ORM and resolves the root', async () => {
 		const root = { id: 'root-1' };
-		const orm = { Root: { findOneOrFailByID: jest.fn<(id: string) => Promise<any>>().mockResolvedValue(root) } };
+		const orm = { Root: { findOneOrFailByID: vi.fn<(id: string) => Promise<any>>().mockResolvedValue(root) } };
 		const worker = makeWorker();
-		(worker as any).ormService.fork = jest.fn<() => unknown>().mockReturnValue(orm);
+		(worker as any).ormService.fork = vi.fn<() => unknown>().mockReturnValue(orm);
 
 		const result = await worker.start('root-1');
 
@@ -99,13 +99,13 @@ describe('ChangesWorker.start', () => {
 
 describe('ChangesWorker.finish', () => {
 	afterEach(async () => {
-		jest.restoreAllMocks();
+		vi.restoreAllMocks();
 	});
 
 	it('orchestrates merge steps, sets changes.end, clears cache, and returns changes', async () => {
-		jest.spyOn(MetaMerger.prototype, 'mergeMeta').mockResolvedValue(undefined as never);
-		jest.spyOn(ChangesWorker as any, 'mergeDependendRemovals').mockResolvedValue(undefined);
-		jest.spyOn(ChangesWorker as any, 'mergeRemovals').mockResolvedValue(undefined);
+		vi.spyOn(MetaMerger.prototype, 'mergeMeta').mockResolvedValue(undefined as never);
+		vi.spyOn(ChangesWorker as any, 'mergeDependendRemovals').mockResolvedValue(undefined);
+		vi.spyOn(ChangesWorker as any, 'mergeRemovals').mockResolvedValue(undefined);
 
 		const worker = makeWorker();
 		const orm = makeOrm();
@@ -195,7 +195,7 @@ describe('ChangesWorker.cleanCacheFiles', () => {
 
 describe('ChangesWorker.mergeRemovals', () => {
 	function makeRemovalsOrm() {
-		const removeLaterByIDs = jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined);
+		const removeLaterByIDs = vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined);
 		return {
 			orm: {
 				Track: { removeLaterByIDs },
@@ -206,8 +206,8 @@ describe('ChangesWorker.mergeRemovals', () => {
 				Artist: { removeLaterByIDs },
 				Series: { removeLaterByIDs },
 				em: {
-					hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-					flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+					hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+					flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 				}
 			} as any,
 			removeLaterByIDs
@@ -257,16 +257,16 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 	it('removes bookmarks for removed tracks and includes their IDs in state cleanup', async () => {
 		const orm = makeOrm({
 			Bookmark: {
-				findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue(['bm-1', 'bm-2']),
-				removeLaterByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+				findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue(['bm-1', 'bm-2']),
+				removeLaterByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 			},
 			State: {
-				findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue(['st-1']),
-				removeLaterByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+				findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue(['st-1']),
+				removeLaterByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -285,12 +285,12 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 	it('collects removed IDs from all entity types for state cleanup', async () => {
 		const orm = makeOrm({
 			State: {
-				findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
-				removeLaterByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+				findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue([]),
+				removeLaterByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -320,12 +320,12 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 	it('removes found state IDs', async () => {
 		const orm = makeOrm({
 			State: {
-				findIDs: jest.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue(['state-1', 'state-2']),
-				removeLaterByIDs: jest.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
+				findIDs: vi.fn<(options: unknown) => Promise<Array<string>>>().mockResolvedValue(['state-1', 'state-2']),
+				removeLaterByIDs: vi.fn<(ids: Array<string>) => Promise<void>>().mockResolvedValue(undefined)
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 		const changes = new Changes();
@@ -352,26 +352,26 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 		const playlist1 = {
 			name: 'Playlist 1',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
 		};
 		const playlist2 = {
 			name: 'Playlist 2',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
 		};
 
-		const removeLater = jest.fn<(entity: unknown) => void>();
-		const findByIDsPlaylist = jest.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([playlist1, playlist2]);
+		const removeLater = vi.fn<(entity: unknown) => void>();
+		const findByIDsPlaylist = vi.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([playlist1, playlist2]);
 		const orm = makeOrm({
 			PlaylistEntry: {
-				findIDs: jest.fn<() => Promise<Array<string>>>().mockResolvedValue(['pe-1', 'pe-2']),
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([removedEntry1, removedEntry2]),
+				findIDs: vi.fn<() => Promise<Array<string>>>().mockResolvedValue(['pe-1', 'pe-2']),
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([removedEntry1, removedEntry2]),
 				removeLater
 			},
-			Playlist: { findByIDs: findByIDsPlaylist, persistLater: jest.fn<() => void>() },
+			Playlist: { findByIDs: findByIDsPlaylist, persistLater: vi.fn<() => void>() },
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -386,21 +386,21 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 
 	it('deduplicates playlist IDs when multiple entries reference the same playlist', async () => {
 		const removedEntries = [makeEmptyEntry('pl-x'), makeEmptyEntry('pl-x'), makeEmptyEntry('pl-x')];
-		const findByIDsPlaylist = jest.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([{
+		const findByIDsPlaylist = vi.fn<(ids: Array<string>) => Promise<Array<any>>>().mockResolvedValue([{
 			name: 'X',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
 		}]);
 		const orm = makeOrm({
 			PlaylistEntry: {
-				findIDs: jest.fn<() => Promise<Array<string>>>().mockResolvedValue(['pe-1', 'pe-2', 'pe-3']),
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue(removedEntries),
-				removeLater: jest.fn<() => void>()
+				findIDs: vi.fn<() => Promise<Array<string>>>().mockResolvedValue(['pe-1', 'pe-2', 'pe-3']),
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue(removedEntries),
+				removeLater: vi.fn<() => void>()
 			},
-			Playlist: { findByIDs: findByIDsPlaylist, persistLater: jest.fn<() => void>() },
+			Playlist: { findByIDs: findByIDsPlaylist, persistLater: vi.fn<() => void>() },
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -413,9 +413,9 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 	});
 
 	it('skips playlist update when no playlist entries are removed', async () => {
-		const findByIDsPlaylist = jest.fn<() => Promise<Array<any>>>();
+		const findByIDsPlaylist = vi.fn<() => Promise<Array<any>>>();
 		const orm = makeOrm({
-			Playlist: { findByIDs: findByIDsPlaylist, persistLater: jest.fn<() => void>() }
+			Playlist: { findByIDs: findByIDsPlaylist, persistLater: vi.fn<() => void>() }
 		});
 
 		const changes = new Changes();
@@ -432,21 +432,21 @@ describe('ChangesWorker.mergeDependendRemovals', () => {
 		const playlist = {
 			name: 'Test Playlist',
 			duration: 500,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([remainingEntry]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([remainingEntry]) }
 		};
 
-		const persistLater = jest.fn<(entity: unknown) => void>();
+		const persistLater = vi.fn<(entity: unknown) => void>();
 		const flushCalls: Array<number> = [];
 		const orm = makeOrm({
 			PlaylistEntry: {
-				findIDs: jest.fn<() => Promise<Array<string>>>().mockResolvedValue(['pe-1']),
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([removedEntry]),
-				removeLater: jest.fn<() => void>()
+				findIDs: vi.fn<() => Promise<Array<string>>>().mockResolvedValue(['pe-1']),
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([removedEntry]),
+				removeLater: vi.fn<() => void>()
 			},
-			Playlist: { findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]), persistLater },
+			Playlist: { findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]), persistLater },
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockImplementation(async () => {
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockImplementation(async () => {
 					flushCalls.push(1);
 				})
 			}
@@ -479,16 +479,16 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 		const playlist = {
 			name: 'Empty Playlist',
 			duration: 300,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -504,16 +504,16 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 		const playlist = {
 			name: 'Track Playlist',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue(entries) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue(entries) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -527,16 +527,16 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 		const playlist = {
 			name: 'Episode Playlist',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue(entries) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue(entries) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -550,16 +550,16 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 		const playlist = {
 			name: 'Mixed Playlist',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue(entries) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue(entries) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -571,25 +571,25 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 	it('treats undefined tag as zero duration', async () => {
 		const entryWithNoTag = {
 			track: {
-				get: jest.fn<() => Promise<any>>().mockResolvedValue({
-					tag: { get: jest.fn<() => Promise<any>>().mockResolvedValue(undefined) }
+				get: vi.fn<() => Promise<any>>().mockResolvedValue({
+					tag: { get: vi.fn<() => Promise<any>>().mockResolvedValue(undefined) }
 				})
 			},
-			episode: { get: jest.fn<() => Promise<any>>().mockResolvedValue(undefined) }
+			episode: { get: vi.fn<() => Promise<any>>().mockResolvedValue(undefined) }
 		};
 		const playlist = {
 			name: 'No Tag Playlist',
 			duration: 999,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([entryWithNoTag]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([entryWithNoTag]) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -602,21 +602,21 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 		const playlist1 = {
 			name: 'Playlist 1',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([makeTrackEntry(100)]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([makeTrackEntry(100)]) }
 		};
 		const playlist2 = {
 			name: 'Playlist 2',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([makeTrackEntry(200), makeTrackEntry(300)]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([makeTrackEntry(200), makeTrackEntry(300)]) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist1, playlist2]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist1, playlist2]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(true),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(true),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 
@@ -630,16 +630,16 @@ describe('ChangesWorker.updateAffectedPlaylists', () => {
 		const playlist = {
 			name: 'Unchanged Playlist',
 			duration: 0,
-			entries: { getItems: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
+			entries: { getItems: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([]) }
 		};
 		const orm = makeOrm({
 			Playlist: {
-				findByIDs: jest.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
-				persistLater: jest.fn<() => void>()
+				findByIDs: vi.fn<() => Promise<Array<any>>>().mockResolvedValue([playlist]),
+				persistLater: vi.fn<() => void>()
 			},
 			em: {
-				hasChanges: jest.fn<() => boolean>().mockReturnValue(false),
-				flush: jest.fn<() => Promise<void>>().mockResolvedValue(undefined)
+				hasChanges: vi.fn<() => boolean>().mockReturnValue(false),
+				flush: vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
 			}
 		});
 

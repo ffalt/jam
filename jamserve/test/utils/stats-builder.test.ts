@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { MetaStatBuilder } from '../../src/utils/stats-builder.js';
 
 function buildIDs(values: Array<string>): MetaStatBuilder {

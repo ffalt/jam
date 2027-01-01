@@ -4,7 +4,7 @@ import os from 'node:os';
 import { rewriteWriteFFmpeg } from '../../../src/modules/audio/tools/ffmpeg-rewrite.js';
 import { convertToMp3, ffmpegAvailable, generateSineWav, temporaryDirectory } from './audio-generator.js';
 import { clearBinCache } from '../../../src/utils/which.js';
-import { beforeEach } from '@jest/globals';
+import { beforeEach } from 'vitest';
 
 const TMPDIR = path.join(os.tmpdir(), 'jamserve-ffmpeg-rewrite');
 

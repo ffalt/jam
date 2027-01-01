@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import fse from 'fs-extra';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -75,7 +75,7 @@ describe('AudioModuleFLAC image embedding and extraction', () => {
 			return;
 		}
 
-		const imageModule = new ImageModule({} as any);
+		const imageModule = new ImageModule();
 		const audioFlac = new AudioModuleFLAC(imageModule);
 
 		const { buffer, mime } = await mockImage('jpeg');
@@ -90,7 +90,7 @@ describe('AudioModuleFLAC image embedding and extraction', () => {
 						pictureType: 3,
 						description: 'Cover',
 						mimeType: mime,
-						bin: buffer
+						bin: buffer.toString('base64')
 					}
 				}]
 			}

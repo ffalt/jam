@@ -16,7 +16,7 @@ import { Changes } from '../src/modules/engine/worker/changes.js';
 import { Model } from 'sequelize';
 import { mockNock, mockNockURL } from './mock/mock.nock.js';
 import { Artwork } from '../src/entity/artwork/artwork.js';
-import { describe, jest, expect, afterEach, it, beforeEach } from '@jest/globals';
+import { describe, vi, expect, afterEach, it, beforeEach } from 'vitest';
 
 import {
 	WorkerRequestCreateArtwork,
@@ -182,7 +182,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				// Arrange
 				const folderCount = await orm.Folder.count({ where: { root: mockRoot.id } });
 				expect(folderCount).toBeGreaterThan(3);
-				const spy = jest.spyOn(Collection.prototype, 'getItems');
+				const spy = vi.spyOn(Collection.prototype, 'getItems');
 
 				// Act
 				await workerService.root.refresh({ rootID: mockRoot.id });
@@ -270,8 +270,8 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				await fse.ensureDir(mockRoot.path);
 				await workerService.root.refresh({ rootID: mockRoot.id });
 				await writeMockRoot(mockRoot);
-				const bulk = jest.spyOn(Model, 'bulkCreate');
-				const save = jest.spyOn(Model.prototype, 'save');
+				const bulk = vi.spyOn(Model, 'bulkCreate');
+				const save = vi.spyOn(Model.prototype, 'save');
 
 				// Act
 				const changes = await workerService.root.refresh({ rootID: mockRoot.id });
@@ -291,7 +291,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 			it('should split a large id list into several queries', async () => {
 				// Arrange: more ids than fit into one IN(…) list
 				const ids = Array.from({ length: 1200 }, () => v4());
-				const spy = jest.spyOn(EntityManager.prototype, 'find');
+				const spy = vi.spyOn(EntityManager.prototype, 'find');
 
 				// Act
 				const result = await orm.Track.findByIDs(ids);
@@ -304,7 +304,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 			});
 			it('should not log track updates for unchanged tracks when refreshing metadata', async () => {
 				// Arrange
-				const info = jest.spyOn(Logger.prototype, 'info');
+				const info = vi.spyOn(Logger.prototype, 'info');
 
 				// Act
 				await workerService.root.refreshMeta({ rootID: mockRoot.id });
@@ -317,7 +317,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 			it('should load each folder once when refreshing metadata', async () => {
 				// Arrange
 				const folderCount = await orm.Folder.count();
-				const referenceSpy = jest.spyOn(Reference.prototype, 'getOrFail');
+				const referenceSpy = vi.spyOn(Reference.prototype, 'getOrFail');
 
 				// Act
 				await workerService.root.refreshMeta({ rootID: mockRoot.id });
@@ -330,7 +330,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 			});
 			it('should not load track lists to link tracks when refreshing metadata', async () => {
 				// Arrange
-				const hasID = jest.spyOn(Collection.prototype, 'hasID');
+				const hasID = vi.spyOn(Collection.prototype, 'hasID');
 
 				// Act
 				await workerService.root.refreshMeta({ rootID: mockRoot.id });
@@ -343,13 +343,13 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 			});
 			it('should skip unchanged writes when refreshing all metadata', async () => {
 				// Arrange
-				const save = jest.spyOn(Model.prototype, 'save');
-				const bulkCreate = jest.spyOn(Model, 'bulkCreate');
-				const destroy = jest.spyOn(Model, 'destroy');
-				const instanceDestroy = jest.spyOn(Model.prototype, 'destroy');
-				const update = jest.spyOn(Model, 'update');
-				const clearImages = jest.spyOn(ImageModule.prototype, 'clearImageCacheByIDs');
-				const clearAudio = jest.spyOn(AudioModule.prototype, 'clearCacheByIDs');
+				const save = vi.spyOn(Model.prototype, 'save');
+				const bulkCreate = vi.spyOn(Model, 'bulkCreate');
+				const destroy = vi.spyOn(Model, 'destroy');
+				const instanceDestroy = vi.spyOn(Model.prototype, 'destroy');
+				const update = vi.spyOn(Model, 'update');
+				const clearImages = vi.spyOn(ImageModule.prototype, 'clearImageCacheByIDs');
+				const clearAudio = vi.spyOn(AudioModule.prototype, 'clearCacheByIDs');
 
 				// Act
 				const changes = await workerService.root.refreshMeta({ rootID: mockRoot.id });
@@ -585,7 +585,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				await fse.outputFile(avatarFile, 'avatar');
 				await fse.outputFile(podcastFile, 'podcast');
 				await fse.outputFile(uploadFile, 'upload');
-				const startUpRefresh = jest.spyOn(engine.io.root, 'startUpRefresh');
+				const startUpRefresh = vi.spyOn(engine.io.root, 'startUpRefresh');
 
 				// Act
 				await (engine as unknown as { checkRescan(orm: Orm): Promise<void> }).checkRescan(orm);
@@ -1043,7 +1043,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 
 			it('should keep running when a request fails', async () => {
 				// Arrange
-				const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+				const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 				const done: Array<string> = [];
 				const failing = engine.io.newRequest(
 					WorkerRequestMode.refreshRoot,
@@ -1125,7 +1125,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'rename');
+					const mockFunction = vi.spyOn(fse, 'rename');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.folder.rename({ rootID: mockRoot.id, folderID: folder.id, newName: 'valid' })).rejects.toThrow('Folder renaming failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1166,7 +1166,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'move'); // mock move, since we don't delete, but move to trash folder
+					const mockFunction = vi.spyOn(fse, 'move'); // mock move, since we don't delete, but move to trash folder
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.folder.remove({ rootID: mockRoot.id, folderIDs: [artistFolder.id] })).rejects.toThrow('Folder removing failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1228,7 +1228,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'move');
+					const mockFunction = vi.spyOn(fse, 'move');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.folder.move({ rootID: mockRoot.id, newParentID: artistFolder.id, folderIDs: [albumFolder.id] })).rejects.toThrow('Folder moving failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1481,7 +1481,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 
 				it('should handle fs errors', async () => {
 					const extension = path.extname(artwork.name);
-					const mockFunction = jest.spyOn(fse, 'rename');
+					const mockFunction = vi.spyOn(fse, 'rename');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.artwork.rename({ ...options, newName: `valid${extension}` })).rejects.toThrow('File renaming failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1510,7 +1510,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'move');
+					const mockFunction = vi.spyOn(fse, 'move');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.artwork.remove(options)).rejects.toThrow('Moving to Trash failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1582,7 +1582,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'copy');
+					const mockFunction = vi.spyOn(fse, 'copy');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.artwork.create(options)).rejects.toThrow('Importing artwork failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1641,7 +1641,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'copy');
+					const mockFunction = vi.spyOn(fse, 'copy');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.artwork.replace(options)).rejects.toThrow('Importing artwork failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1732,7 +1732,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'rename');
+					const mockFunction = vi.spyOn(fse, 'rename');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.track.rename(options)).rejects.toThrow('File renaming failed');
 					expect(mockFunction).toHaveBeenCalled();
@@ -1769,7 +1769,7 @@ describe.each(DBConfigs)('WorkerService with %o', db => {
 				});
 
 				it('should handle fs errors', async () => {
-					const mockFunction = jest.spyOn(fse, 'move');
+					const mockFunction = vi.spyOn(fse, 'move');
 					mockFunction.mockImplementation(() => Promise.reject(new Error('Some fs error')));
 					await expect(workerService.track.remove(options)).rejects.toThrow('Moving to Trash failed');
 					expect(mockFunction).toHaveBeenCalled();

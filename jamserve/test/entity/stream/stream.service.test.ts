@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { StreamService } from '../../../src/entity/stream/stream.service.js';
 import { LiveTranscoderStream } from '../../../src/modules/audio/transcoder/transcoder-live-stream.js';
 import { AudioFormatType } from '../../../src/types/enums.js';
@@ -18,20 +18,20 @@ beforeAll(async () => {
 const cachedResult = { file: { filename: 'cached.mp3', name: 'id.mp3' } };
 
 interface MockTranscoder {
-	get: ReturnType<typeof jest.fn>;
-	getLive: ReturnType<typeof jest.fn>;
-	clearCacheByIDs: ReturnType<typeof jest.fn>;
+	get: ReturnType<typeof vi.fn>;
+	getLive: ReturnType<typeof vi.fn>;
+	clearCacheByIDs: ReturnType<typeof vi.fn>;
 }
 
-function makeMockTranscoder(getLiveMock?: ReturnType<typeof jest.fn>): MockTranscoder {
+function makeMockTranscoder(getLiveMock?: ReturnType<typeof vi.fn>): MockTranscoder {
 	return {
-		get: jest.fn().mockResolvedValue(cachedResult as never),
-		getLive: getLiveMock ?? jest.fn().mockReturnValue(new LiveTranscoderStream('', 'mp3', 128) as never),
-		clearCacheByIDs: jest.fn()
+		get: vi.fn().mockResolvedValue(cachedResult as never),
+		getLive: getLiveMock ?? vi.fn().mockReturnValue(new LiveTranscoderStream('', 'mp3', 128) as never),
+		clearCacheByIDs: vi.fn()
 	};
 }
 
-function makeService(getLiveMock?: ReturnType<typeof jest.fn>): { service: StreamService; transcoder: MockTranscoder } {
+function makeService(getLiveMock?: ReturnType<typeof vi.fn>): { service: StreamService; transcoder: MockTranscoder } {
 	const service = new StreamService();
 	const transcoder = makeMockTranscoder(getLiveMock);
 	(service as any).audioModule = { transcoder };
@@ -91,7 +91,7 @@ describe('StreamService.streamFile', () => {
 
 	test('returns live stream pipe when timeOffset is set and transcoding is needed', async () => {
 		const liveStream = new LiveTranscoderStream('', 'ogg', 128, 30);
-		const { service, transcoder } = makeService(jest.fn().mockReturnValue(liveStream as never));
+		const { service, transcoder } = makeService(vi.fn().mockReturnValue(liveStream as never));
 		const result = await service.streamFile(temporaryFile, 'myid', AudioFormatType.mp3, {
 			format: AudioFormatType.ogg,
 			timeOffset: 30
@@ -104,7 +104,7 @@ describe('StreamService.streamFile', () => {
 
 	test('returns live stream pipe when timeOffset is set but no transcoding needed', async () => {
 		const liveStream = new LiveTranscoderStream('', 'mp3', 128, 15);
-		const { service, transcoder } = makeService(jest.fn().mockReturnValue(liveStream as never));
+		const { service, transcoder } = makeService(vi.fn().mockReturnValue(liveStream as never));
 		const result = await service.streamFile(temporaryFile, 'myid', AudioFormatType.mp3, {
 			format: AudioFormatType.mp3,
 			timeOffset: 15
@@ -116,7 +116,7 @@ describe('StreamService.streamFile', () => {
 
 	test('uses source format for raw format with timeOffset', async () => {
 		const liveStream = new LiveTranscoderStream('', 'mp3', 128, 10);
-		const { service, transcoder } = makeService(jest.fn().mockReturnValue(liveStream as never));
+		const { service, transcoder } = makeService(vi.fn().mockReturnValue(liveStream as never));
 		const result = await service.streamFile(temporaryFile, 'myid', AudioFormatType.mp3, {
 			format: 'raw',
 			timeOffset: 10

@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { LRCLIB_APP_NAME, ThirdPartyConfig } from '../../src/config/thirdparty.config.js';
 import { JAMSERVE_VERSION } from '../../src/version.js';
 

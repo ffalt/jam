@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, vi, test } from 'vitest';
 import fse from 'fs-extra';
 import path from 'node:path';
 import { DirScanner, ScanDir } from '../../src/utils/scan-dir.js';
@@ -54,7 +54,7 @@ describe('DirScanner', () => {
 		const original = fse.readdir.bind(fse);
 		let inFlight = 0;
 		let maxInFlight = 0;
-		const spy = jest.spyOn(fse, 'readdir').mockImplementation((async (dir: string) => {
+		const spy = vi.spyOn(fse, 'readdir').mockImplementation((async (dir: string) => {
 			inFlight++;
 			maxInFlight = Math.max(maxInFlight, inFlight);
 			await new Promise(resolve => setTimeout(resolve, 5));

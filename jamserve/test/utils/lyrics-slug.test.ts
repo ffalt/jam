@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { lyricsSlug, shortenLyricsTitle } from '../../src/utils/lyrics-slug.js';
 
 describe('lyricsSlug function', () => {

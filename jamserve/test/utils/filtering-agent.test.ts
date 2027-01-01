@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import http from 'node:http';
 import { filteringAgent } from '../../src/utils/filtering-agent.js';
 
@@ -16,11 +16,11 @@ function closeServer(server: http.Server): Promise<void> {
 
 describe('filteringAgent', () => {
 	test('picks the https agent for https urls', () => {
-		expect(filteringAgent(url('https:', 'example.com')).protocol).toBe('https:');
+		expect(filteringAgent(url('https:', 'example.com'))).toHaveProperty('protocol', 'https:');
 	});
 
 	test('picks the http agent for http urls', () => {
-		expect(filteringAgent(url('http:', 'example.com')).protocol).toBe('http:');
+		expect(filteringAgent(url('http:', 'example.com'))).toHaveProperty('protocol', 'http:');
 	});
 
 	test('reuses one agent per protocol instead of building one per request', () => {
@@ -29,8 +29,8 @@ describe('filteringAgent', () => {
 	});
 
 	test('keeps connections alive', () => {
-		expect(filteringAgent(url('https:', 'example.com')).keepAlive).toBe(true);
-		expect(filteringAgent(url('http:', 'example.com')).keepAlive).toBe(true);
+		expect(filteringAgent(url('https:', 'example.com'))).toHaveProperty('keepAlive', true);
+		expect(filteringAgent(url('http:', 'example.com'))).toHaveProperty('keepAlive', true);
 	});
 
 	test('still refuses private ip addresses', async () => {

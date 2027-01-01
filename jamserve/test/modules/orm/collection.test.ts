@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { Collection } from '../../../src/modules/orm/helpers/collection.js';
 import type { AnyEntity } from '../../../src/modules/orm/typings.js';
 
@@ -13,7 +13,7 @@ describe('Collection.hasID', () => {
 				}
 			}) as { id: string };
 		});
-		const source = { getItemsORM: jest.fn(async () => items) };
+		const source = { getItemsORM: vi.fn(async () => items) };
 		const owner = {
 			_source: source,
 			_em: { mapEntity: (_name: string, item: { id: string }) => item }

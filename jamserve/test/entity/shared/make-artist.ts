@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AlbumType } from '../../../src/types/enums.js';
 
 export function makeArtist({
@@ -31,35 +31,35 @@ export function makeArtist({
 		mbArtistID,
 		albumTypes,
 		tracks: {
-			getItems: jest.fn().mockResolvedValue(tracks as never),
-			count: jest.fn().mockResolvedValue(resolvedTrackCount as never),
-			getIDs: jest.fn().mockResolvedValue(trackIds as never)
+			getItems: vi.fn().mockResolvedValue(tracks as never),
+			count: vi.fn().mockResolvedValue(resolvedTrackCount as never),
+			getIDs: vi.fn().mockResolvedValue(trackIds as never)
 		},
 		albumTracks: {
-			getItems: jest.fn().mockResolvedValue(albumTracks as never),
-			count: jest.fn().mockResolvedValue(albumTracks.length as never)
+			getItems: vi.fn().mockResolvedValue(albumTracks as never),
+			count: vi.fn().mockResolvedValue(albumTracks.length as never)
 		},
 		albums: {
-			getItems: jest.fn().mockResolvedValue(albums as never),
-			count: jest.fn().mockResolvedValue(resolvedAlbumCount as never),
-			getIDs: jest.fn().mockResolvedValue(albumIds as never)
+			getItems: vi.fn().mockResolvedValue(albums as never),
+			count: vi.fn().mockResolvedValue(resolvedAlbumCount as never),
+			getIDs: vi.fn().mockResolvedValue(albumIds as never)
 		},
 		series: {
-			getItems: jest.fn().mockResolvedValue(series as never),
-			count: jest.fn().mockResolvedValue(resolvedSeriesCount as never),
-			getIDs: jest.fn().mockResolvedValue(seriesIds as never)
+			getItems: vi.fn().mockResolvedValue(series as never),
+			count: vi.fn().mockResolvedValue(resolvedSeriesCount as never),
+			getIDs: vi.fn().mockResolvedValue(seriesIds as never)
 		},
 		genres: {
-			getItems: jest.fn().mockResolvedValue(genres as never),
-			count: jest.fn().mockResolvedValue(genres.length as never)
+			getItems: vi.fn().mockResolvedValue(genres as never),
+			count: vi.fn().mockResolvedValue(genres.length as never)
 		},
 		roots: {
-			getItems: jest.fn().mockResolvedValue(roots as never),
-			count: jest.fn().mockResolvedValue(roots.length as never)
+			getItems: vi.fn().mockResolvedValue(roots as never),
+			count: vi.fn().mockResolvedValue(roots.length as never)
 		},
 		folders: {
-			getItems: jest.fn().mockResolvedValue(folders as never),
-			count: jest.fn().mockResolvedValue(folders.length as never)
+			getItems: vi.fn().mockResolvedValue(folders as never),
+			count: vi.fn().mockResolvedValue(folders.length as never)
 		}
 	};
 }

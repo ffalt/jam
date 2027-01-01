@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 // album.model must load before artist.model to avoid circular-dependency initialization error
 import '../../../src/entity/album/album.model.js';
 import { ArtistController } from '../../../src/entity/artist/artist.controller.js';
@@ -13,20 +13,20 @@ import { mockAlbumPage, mockArtist, mockArtistDTO, mockArtistIndex, mockArtistPa
 function makeContext() {
 	const orm = {
 		Artist: {
-			oneOrFailByID: jest.fn().mockResolvedValue(mockArtist as never),
-			indexFilter: jest.fn().mockResolvedValue(mockArtistIndex as never),
-			findListTransformFilter: jest.fn().mockResolvedValue(mockArtistPage as never),
-			searchTransformFilter: jest.fn().mockResolvedValue(mockArtistPage as never),
-			findIDsFilter: jest.fn().mockResolvedValue(['artist-1'] as never)
+			oneOrFailByID: vi.fn().mockResolvedValue(mockArtist as never),
+			indexFilter: vi.fn().mockResolvedValue(mockArtistIndex as never),
+			findListTransformFilter: vi.fn().mockResolvedValue(mockArtistPage as never),
+			searchTransformFilter: vi.fn().mockResolvedValue(mockArtistPage as never),
+			findIDsFilter: vi.fn().mockResolvedValue(['artist-1'] as never)
 		},
 		Track: {
-			searchTransformFilter: jest.fn().mockResolvedValue(mockTrackPage as never)
+			searchTransformFilter: vi.fn().mockResolvedValue(mockTrackPage as never)
 		},
 		Album: {
-			searchTransformFilter: jest.fn().mockResolvedValue(mockAlbumPage as never)
+			searchTransformFilter: vi.fn().mockResolvedValue(mockAlbumPage as never)
 		},
 		Series: {
-			searchTransformFilter: jest.fn().mockResolvedValue(mockSeriesPage as never)
+			searchTransformFilter: vi.fn().mockResolvedValue(mockSeriesPage as never)
 		}
 	};
 	const engine = {
@@ -34,31 +34,31 @@ function makeContext() {
 			settings: { index: { ignoreArticles: true } }
 		},
 		transform: {
-			artist: jest.fn().mockResolvedValue(mockArtistDTO as never),
+			artist: vi.fn().mockResolvedValue(mockArtistDTO as never),
 			Artist: {
-				artistIndex: jest.fn().mockResolvedValue(mockArtistIndex as never),
-				artistBases: jest.fn().mockResolvedValue([mockArtistDTO] as never)
+				artistIndex: vi.fn().mockResolvedValue(mockArtistIndex as never),
+				artistBases: vi.fn().mockResolvedValue([mockArtistDTO] as never)
 			},
 			Track: {
-				trackBase: jest.fn().mockResolvedValue(mockTrackDTO as never),
-				trackBases: jest.fn().mockResolvedValue([mockTrackDTO] as never)
+				trackBase: vi.fn().mockResolvedValue(mockTrackDTO as never),
+				trackBases: vi.fn().mockResolvedValue([mockTrackDTO] as never)
 			},
 			Album: {
-				albumBase: jest.fn().mockResolvedValue({ id: 'album-1' } as never)
+				albumBase: vi.fn().mockResolvedValue({ id: 'album-1' } as never)
 			},
 			Series: {
-				seriesBase: jest.fn().mockResolvedValue({ id: 'series-1' } as never)
+				seriesBase: vi.fn().mockResolvedValue({ id: 'series-1' } as never)
 			}
 		},
 		metadata: {
 			extInfo: {
-				byArtist: jest.fn().mockResolvedValue(mockInfo as never)
+				byArtist: vi.fn().mockResolvedValue(mockInfo as never)
 			},
 			similarArtists: {
-				byArtist: jest.fn().mockResolvedValue({ items: [mockArtistDTO], total: 1, offset: 0, take: 20 } as never)
+				byArtist: vi.fn().mockResolvedValue({ items: [mockArtistDTO], total: 1, offset: 0, take: 20 } as never)
 			},
 			similarTracks: {
-				byArtist: jest.fn().mockResolvedValue({ items: [mockTrackDTO], total: 1, offset: 0, take: 20 } as never)
+				byArtist: vi.fn().mockResolvedValue({ items: [mockTrackDTO], total: 1, offset: 0, take: 20 } as never)
 			}
 		}
 	};
@@ -299,8 +299,8 @@ describe('ArtistController.similar', () => {
 	test('merges pagination from similar artists result', async () => {
 		const { engine, ctx } = makeContext();
 		const similarResult = { items: [], total: 42, offset: 10, take: 5 };
-		(engine.metadata.similarArtists.byArtist as ReturnType<typeof jest.fn>).mockResolvedValue(similarResult as never);
-		(engine.transform.Artist.artistBases as ReturnType<typeof jest.fn>).mockResolvedValue([] as never);
+		(engine.metadata.similarArtists.byArtist as ReturnType<typeof vi.fn>).mockResolvedValue(similarResult as never);
+		(engine.transform.Artist.artistBases as ReturnType<typeof vi.fn>).mockResolvedValue([] as never);
 
 		const result = await controller.similar('artist-1', {}, emptyArtistParameters, ctx);
 
@@ -337,8 +337,8 @@ describe('ArtistController.similarTracks', () => {
 	test('merges pagination from similar tracks result', async () => {
 		const { engine, ctx } = makeContext();
 		const similarResult = { items: [], total: 7, offset: 0, take: 10 };
-		(engine.metadata.similarTracks.byArtist as ReturnType<typeof jest.fn>).mockResolvedValue(similarResult as never);
-		(engine.transform.Track.trackBases as ReturnType<typeof jest.fn>).mockResolvedValue([] as never);
+		(engine.metadata.similarTracks.byArtist as ReturnType<typeof vi.fn>).mockResolvedValue(similarResult as never);
+		(engine.transform.Track.trackBases as ReturnType<typeof vi.fn>).mockResolvedValue([] as never);
 
 		const result = await controller.similarTracks('artist-1', {}, emptyTrackParameters, ctx);
 

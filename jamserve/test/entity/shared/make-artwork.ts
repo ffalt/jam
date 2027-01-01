@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { ArtworkImageType } from '../../../src/types/enums.js';
 
 export function makeArtwork({
@@ -24,9 +24,9 @@ export function makeArtwork({
 		format,
 		createdAt,
 		folder: {
-			getOrFail: jest.fn().mockResolvedValue(folder as never),
-			get: jest.fn().mockResolvedValue(folder as never),
-			id: jest.fn().mockReturnValue(folder.id)
+			getOrFail: vi.fn().mockResolvedValue(folder as never),
+			get: vi.fn().mockResolvedValue(folder as never),
+			id: vi.fn().mockReturnValue(folder.id)
 		}
 	};
 }

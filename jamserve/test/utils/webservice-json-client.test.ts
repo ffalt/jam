@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { backoffDelayMS } from '../../src/utils/webservice-json-client.js';
 
 describe('backoffDelayMS', () => {

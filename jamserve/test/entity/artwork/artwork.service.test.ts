@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import path from 'node:path';
 import { ArtworkService } from '../../../src/entity/artwork/artwork.service.js';
 import { ArtworkImageType } from '../../../src/types/enums.js';
@@ -12,14 +12,14 @@ const mockQueueInfo = { id: 'queue-1' };
 function makeService() {
 	const service = new ArtworkService();
 	const artworkIo = {
-		download: jest.fn().mockResolvedValue(mockQueueInfo as never),
-		create: jest.fn().mockResolvedValue(mockQueueInfo as never),
-		replace: jest.fn().mockResolvedValue(mockQueueInfo as never),
-		rename: jest.fn().mockResolvedValue(mockQueueInfo as never),
-		delete: jest.fn().mockResolvedValue(mockQueueInfo as never)
+		download: vi.fn().mockResolvedValue(mockQueueInfo as never),
+		create: vi.fn().mockResolvedValue(mockQueueInfo as never),
+		replace: vi.fn().mockResolvedValue(mockQueueInfo as never),
+		rename: vi.fn().mockResolvedValue(mockQueueInfo as never),
+		delete: vi.fn().mockResolvedValue(mockQueueInfo as never)
 	};
 	const ioService = { artwork: artworkIo };
-	const imageModule = { get: jest.fn().mockResolvedValue({ buffer: Buffer.from('') } as never) };
+	const imageModule = { get: vi.fn().mockResolvedValue({ buffer: Buffer.from('') } as never) };
 	(service as never as { ioService: unknown }).ioService = ioService;
 	(service as never as { imageModule: unknown }).imageModule = imageModule;
 	return { service, artworkIo, imageModule };

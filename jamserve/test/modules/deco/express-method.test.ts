@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import express, { Router } from 'express';
 import { ExpressMethod, RestOptions, RouteInfo } from '../../../src/modules/deco/express/express-method.js';
 import { MethodMetadata } from '../../../src/modules/deco/definitions/method-metadata.js';

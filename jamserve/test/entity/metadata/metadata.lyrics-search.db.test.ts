@@ -1,4 +1,4 @@
-import { describe, beforeEach, afterEach, expect, it, jest } from '@jest/globals';
+import { describe, beforeEach, afterEach, expect, it, vi } from 'vitest';
 import tmp from 'tmp';
 import fse from 'fs-extra';
 import { bindMockConfig, DBConfigs, getTestContainer } from '../../mock/mock.config.js';
@@ -18,9 +18,9 @@ describe.each(DBConfigs)('lyrics search storage with %o', db => {
 	let orm: Orm;
 	let service: MetadataService;
 	let dir: tmp.DirResult;
-	let lrclibFind: ReturnType<typeof jest.fn>;
-	let lrclibFindBySearch: ReturnType<typeof jest.fn>;
-	let lyricsOVHSearch: ReturnType<typeof jest.fn>;
+	let lrclibFind: ReturnType<typeof vi.fn>;
+	let lrclibFindBySearch: ReturnType<typeof vi.fn>;
+	let lyricsOVHSearch: ReturnType<typeof vi.fn>;
 
 	beforeEach(async () => {
 		dir = tmp.dirSync();
@@ -32,9 +32,9 @@ describe.each(DBConfigs)('lyrics search storage with %o', db => {
 		await waitEngineStart(engine);
 		orm = engine.orm.fork();
 		service = engine.metadata;
-		lrclibFind = jest.fn(async () => ({}) as TrackLyrics);
-		lrclibFindBySearch = jest.fn(async () => ({}) as TrackLyrics);
-		lyricsOVHSearch = jest.fn(async () => ({}) as TrackLyrics);
+		lrclibFind = vi.fn(async () => ({}) as TrackLyrics);
+		lrclibFindBySearch = vi.fn(async () => ({}) as TrackLyrics);
+		lyricsOVHSearch = vi.fn(async () => ({}) as TrackLyrics);
 		(service as any).audioModule = {
 			lrclib: { find: lrclibFind, findBySearch: lrclibFindBySearch },
 			lyricsOVH: { search: lyricsOVHSearch }

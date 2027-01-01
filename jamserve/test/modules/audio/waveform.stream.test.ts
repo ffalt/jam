@@ -4,7 +4,7 @@ import os from 'node:os';
 import { ffmpegAvailable, generateSineWav, convertToMp3, temporaryDirectory } from './audio-generator.js';
 import { WaveformStream } from '../../../src/modules/audio/waveform/waveform.stream.js';
 import { clearBinCache } from '../../../src/utils/which.js';
-import { beforeEach } from '@jest/globals';
+import { beforeEach } from 'vitest';
 
 const TMPDIR = path.join(os.tmpdir(), 'jamserve-waveform');
 

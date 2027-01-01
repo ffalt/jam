@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { buildLyrics, eventsToLyrics, formatLyricsTimestamp, hasLyricsTimestamps, lyricsLanguageCode, lyricsToEvents, parseLyrics, parseSimplifiedSynchronisedLyrics, plainLyrics, removeWordTimestamps } from '../../src/utils/lyrics-lrc.js';
 
 const lrc = [

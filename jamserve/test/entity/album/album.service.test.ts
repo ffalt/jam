@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { AlbumService } from '../../../src/entity/album/album.service.js';
 import { makeTrack } from '../shared/make-track.js';
 import { makeFolder } from '../shared/make-folder.js';
@@ -10,8 +10,8 @@ const mockOrm = {} as unknown as Orm;
 
 function makeService() {
 	const service = new AlbumService();
-	const trackService = { getImage: jest.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
-	const folderService = { getImage: jest.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
+	const trackService = { getImage: vi.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
+	const folderService = { getImage: vi.fn<() => Promise<undefined>>().mockResolvedValue(undefined) };
 	(service as never as { trackService: unknown }).trackService = trackService;
 	(service as never as { folderService: unknown }).folderService = folderService;
 	return { service, trackService, folderService };

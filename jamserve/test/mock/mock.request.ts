@@ -89,7 +89,7 @@ export const InvalidData = {
 			result.push({ data: schema.minimum - 1, invalid: `less than minimum ${schema.minimum}` });
 		}
 		if (schema.maximum !== undefined) {
-			result.push({ data: Number(schema.maximum) + 1, invalid: `more than minimum ${schema.maximum}` });
+			result.push({ data: schema.maximum + 1, invalid: `more than minimum ${schema.maximum}` });
 		}
 		return result;
 	},
@@ -104,7 +104,7 @@ export const InvalidData = {
 			result.push({ data: schema.minimum - 1, invalid: `less than minimum ${schema.minimum}` });
 		}
 		if (schema.maximum !== undefined) {
-			result.push({ data: Number(schema.maximum) + 1, invalid: `more than minimum ${schema.maximum}` });
+			result.push({ data: schema.maximum + 1, invalid: `more than minimum ${schema.maximum}` });
 		}
 		return result;
 	},
@@ -187,7 +187,7 @@ export class MockRequests {
 	static generateValidRequestMock(apiName: string, method: string, roles: Array<string>, parameters: Array<ParameterObject>, property?: string): RequestMock {
 		const queryData = combineData(parameters.filter(p => p.in === 'query').map(element => ValidData.generateValidDataByParameter(element)));
 		const pathData = combineData(parameters.filter(p => p.in === 'path').map(element => ValidData.generateValidDataByParameter(element)));
-		const ok = parameters.map(p => String(p.name)).join(',');
+		const ok = parameters.map(p => p.name).join(',');
 		return {
 			apiName,
 			method,

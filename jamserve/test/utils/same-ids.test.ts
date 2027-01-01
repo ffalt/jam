@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { sameIDs } from '../../src/utils/same-ids.js';
 
 describe('sameIDs', () => {

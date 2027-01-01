@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { splitDirectoryName, validateFolderName } from '../../src/utils/dir-name.js';
 
 describe('dir-name functions', () => {

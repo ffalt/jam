@@ -8,7 +8,8 @@ See the [root README](../README.md) for requirements, installation and server co
 | `npm run build` | Compile into `dist/` |
 | `npm run build:prod` | Clean and compile into `dist/` |
 | `npm run clean` | Remove `dist/` |
-| `npm test` | Run Jest tests |
+| `npm test` | Run Vitest tests |
+| `npm run test:types` | Type-check the tests |
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run coverage` | Generate a test coverage report |
 | `npm run lint` | Run ESLint |

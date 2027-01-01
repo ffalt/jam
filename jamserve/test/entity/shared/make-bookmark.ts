@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 export function makeBookmark({
 	id = 'bookmark-1',
@@ -16,18 +16,18 @@ export function makeBookmark({
 		createdAt,
 		updatedAt,
 		track: {
-			get: jest.fn().mockResolvedValue((trackId ? { id: trackId } : undefined) as never),
-			id: jest.fn().mockReturnValue(trackId),
-			set: jest.fn().mockResolvedValue(undefined as never)
+			get: vi.fn().mockResolvedValue((trackId ? { id: trackId } : undefined) as never),
+			id: vi.fn().mockReturnValue(trackId),
+			set: vi.fn().mockResolvedValue(undefined as never)
 		},
 		episode: {
-			get: jest.fn().mockResolvedValue((episodeId ? { id: episodeId } : undefined) as never),
-			id: jest.fn().mockReturnValue(episodeId),
-			set: jest.fn().mockResolvedValue(undefined as never)
+			get: vi.fn().mockResolvedValue((episodeId ? { id: episodeId } : undefined) as never),
+			id: vi.fn().mockReturnValue(episodeId),
+			set: vi.fn().mockResolvedValue(undefined as never)
 		},
 		user: {
-			get: jest.fn().mockResolvedValue({ id: 'user-1' } as never),
-			set: jest.fn().mockResolvedValue(undefined as never)
+			get: vi.fn().mockResolvedValue({ id: 'user-1' } as never),
+			set: vi.fn().mockResolvedValue(undefined as never)
 		}
 	};
 }

@@ -1,11 +1,11 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import type { Orm } from '../../../src/modules/engine/services/orm.service.js';
 import { mockStateEmpty } from './mock-data.js';
 
 export function makeMockOrm(state = mockStateEmpty) {
 	return {
 		State: {
-			findOrCreate: jest.fn().mockResolvedValue(state as never)
+			findOrCreate: vi.fn().mockResolvedValue(state as never)
 		}
 	} as unknown as Orm;
 }
@@ -13,7 +13,7 @@ export function makeMockOrm(state = mockStateEmpty) {
 export function makeFolderOrm(folder?: unknown) {
 	return {
 		Folder: {
-			findOneFilter: jest.fn().mockResolvedValue(folder as never)
+			findOneFilter: vi.fn().mockResolvedValue(folder as never)
 		}
 	};
 }

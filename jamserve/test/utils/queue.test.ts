@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { processQueue } from '../../src/utils/queue.js';
 
 async function runWithConcurrency(concurrent: number, items: number): Promise<{ maxInFlight: number; processed: Array<number> }> {

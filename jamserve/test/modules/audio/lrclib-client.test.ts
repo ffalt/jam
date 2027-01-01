@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import nock from 'nock';
 import { bestMatch, LrclibClient, LrclibRateLimitError, lrclibDuration, LrclibResult, REQUEST_INTERVAL_MS, REQUEST_INTERVAL_MS_WITH_KEY, retryAfterMS } from '../../../src/modules/audio/clients/lrclib-client.js';
 

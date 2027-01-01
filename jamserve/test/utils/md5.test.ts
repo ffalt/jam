@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { hashMD5 } from '../../src/utils/md5.js';
 import crypto from 'node:crypto';
 

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import fse from 'fs-extra';
 import path from 'node:path';
 import { ID3v2, IID3V2 } from 'jamp3';

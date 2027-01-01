@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 import { FolderService, getFolderDisplayArtwork } from '../../../src/entity/folder/folder.service.js';
 import { ArtworkImageType, FolderType } from '../../../src/types/enums.js';
 import { Artwork } from '../../../src/entity/artwork/artwork.js';
@@ -27,12 +27,12 @@ function createMockFolder(options: {
 		folderType: options.folderType ?? FolderType.album,
 		path: options.path ?? '/media/artist/album/',
 		artworks: {
-			getItems: jest.fn<() => Promise<Array<Artwork>>>().mockResolvedValue(artworksList),
-			count: jest.fn<() => Promise<number>>().mockResolvedValue(artworksList.length)
+			getItems: vi.fn<() => Promise<Array<Artwork>>>().mockResolvedValue(artworksList),
+			count: vi.fn<() => Promise<number>>().mockResolvedValue(artworksList.length)
 		},
 		parent: {
-			get: jest.fn<() => Promise<Folder | undefined>>().mockResolvedValue(options.parent),
-			id: jest.fn<() => string | undefined>().mockReturnValue(options.parent ? 'parent-id' : undefined)
+			get: vi.fn<() => Promise<Folder | undefined>>().mockResolvedValue(options.parent),
+			id: vi.fn<() => string | undefined>().mockReturnValue(options.parent ? 'parent-id' : undefined)
 		}
 	} as unknown as Folder;
 }
@@ -155,7 +155,7 @@ describe('FolderService.getImage', () => {
 	function makeFolderService() {
 		const service = new FolderService();
 		const imageModule = {
-			get: jest.fn<() => Promise<{ file: { filename: string } }>>().mockResolvedValue({ file: { filename: 'image.jpg' } })
+			get: vi.fn<() => Promise<{ file: { filename: string } }>>().mockResolvedValue({ file: { filename: 'image.jpg' } })
 		};
 		(service as never as { imageModule: unknown }).imageModule = imageModule;
 		return { service, imageModule };

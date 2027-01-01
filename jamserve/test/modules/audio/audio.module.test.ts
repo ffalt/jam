@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { AudioModule } from '../../../src/modules/audio/audio.module.js';
 
 describe('AudioModule format support checks', () => {

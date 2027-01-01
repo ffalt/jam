@@ -14,7 +14,7 @@ import { StateHelper } from '../src/entity/state/state.helper.js';
 import { hashMD5 } from '../src/utils/md5.js';
 import { User } from '../src/entity/user/user.js';
 import { randomString } from '../src/utils/random.js';
-import { describe, beforeEach, afterEach, expect, it, jest } from '@jest/globals';
+import { describe, beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { Cookie } from 'express-session';
 import { SessionData } from '../src/types/express.js';
 import { jwtHash } from '../src/utils/jwt.js';
@@ -328,7 +328,7 @@ describe.each(DBConfigs)('Services with %o', db => {
 		});
 
 		it('should evict the session from the store cache when it is refreshed', async () => {
-			const notify = { clearCache: jest.fn(async () => undefined), evict: jest.fn() };
+			const notify = { clearCache: vi.fn(async () => undefined), evict: vi.fn() };
 			engine.session.registerNotify(notify);
 			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
 
@@ -353,7 +353,7 @@ describe.each(DBConfigs)('Services with %o', db => {
 			await engine.session.set('jwt-session', makeSessionData('jwt-session', 100_000, 'jwt-hash', 'refresh-1'));
 			const result = await engine.session.refresh('refresh-1');
 			const later = Date.now() + 120_000;
-			const spy = jest.spyOn(Date, 'now').mockReturnValue(later);
+			const spy = vi.spyOn(Date, 'now').mockReturnValue(later);
 			try {
 				expect(await engine.session.refresh('refresh-1')).toBeUndefined();
 			} finally {

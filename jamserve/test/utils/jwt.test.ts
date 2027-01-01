@@ -1,4 +1,4 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, test } from 'vitest';
 import { generateJWT, jwtHash, JWTPayload } from '../../src/utils/jwt.js';
 import jwt from 'jsonwebtoken';
 
