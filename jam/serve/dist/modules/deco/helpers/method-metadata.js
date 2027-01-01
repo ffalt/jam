@@ -4,7 +4,6 @@ export function getMethodMetadata(prototype, propertyKey, defaultReturnTypeForma
     if (typeof propertyKey === 'symbol') {
         throw new SymbolKeysNotSupportedError();
     }
-    const methodName = propertyKey;
     let getReturnType;
     let returnTypeOptions;
     if (returnTypeFunction) {
@@ -19,13 +18,13 @@ export function getMethodMetadata(prototype, propertyKey, defaultReturnTypeForma
         returnTypeOptions = typeOptions;
     }
     return {
-        methodName,
+        methodName: propertyKey,
         route,
         getReturnType,
         returnTypeOptions,
         parameters: [],
         defaultReturnTypeFormat,
-        schemaName: options.name ?? methodName,
+        schemaName: options.name ?? propertyKey,
         target: prototype.constructor,
         description: options.description,
         summary: options.summary,

@@ -1,10 +1,9 @@
 import FeedParser from 'feedparser';
-import iconvDefault from 'iconv-lite';
+import iconv from 'iconv-lite';
 import { parseDurationToMilliseconds, parseDurationToSeconds } from '../../utils/date-time.js';
 import fetch from 'node-fetch';
 import { filteringAgent } from '../../utils/filtering-agent.js';
 import zlib from 'node:zlib';
-const iconv = iconvDefault;
 export class Feed {
     static parseDurationMilliseconds(s) {
         return parseDurationToMilliseconds(s);

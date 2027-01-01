@@ -47,7 +47,7 @@ export function usePassPortMiddleWare(router, engine) {
     });
     passport.use('local', new passportLocal.Strategy({ usernameField: 'username', passwordField: 'password' }, (username, password, done) => {
         engine.user.auth(engine.orm.fork(), username, password)
-            .then((user) => {
+            .then(user => {
             done(undefined, user ?? false);
         })
             .catch(done);
