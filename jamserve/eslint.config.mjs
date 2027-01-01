@@ -76,6 +76,7 @@ const tsRules = {
 	"@typescript-eslint/require-await": "off",
 	"@typescript-eslint/restrict-template-expressions": "off",
 	"@typescript-eslint/unified-signatures": "off",
+	"@typescript-eslint/no-unnecessary-condition": "off",
 
 	"@typescript-eslint/prefer-promise-reject-errors": ["error", { allowThrowingUnknown: true }],
 	"@typescript-eslint/array-type": ["error", { default: "generic" }],
