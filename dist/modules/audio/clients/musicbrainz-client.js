@@ -28,7 +28,7 @@ export class MusicbrainzClient extends WebserviceJSONClient {
                 return;
             }
             if (Array.isArray(o)) {
-                return o.map((element) => walk(element)).filter((sub) => sub !== undefined);
+                return o.map(element => walk(element)).filter(sub => sub !== undefined);
             }
             if (typeof o === 'object') {
                 const result = {};
