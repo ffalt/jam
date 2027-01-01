@@ -39,7 +39,6 @@ export function getHttpErrorMessage(error: HttpErrorResponse): string {
 		}
 	}
 	if (error.status === 429) {
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		const retryAfter = error.headers?.get('retry-after');
 		if (retryAfter) {
 			const seconds = Math.trunc(Number(retryAfter));

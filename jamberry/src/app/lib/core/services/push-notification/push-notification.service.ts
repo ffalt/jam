@@ -51,7 +51,7 @@ export class PushNotificationService {
 			return;
 		}
 		return this.requestPermission()
-			.then((permission: string) => this.isPermissionGranted(permission))
+			.then(permission => this.isPermissionGranted(permission))
 			.then(() => this.create());
 	}
 

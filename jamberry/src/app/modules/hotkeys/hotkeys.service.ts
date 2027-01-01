@@ -30,7 +30,7 @@ export class HotkeysService {
 			if (!target) {
 				return;
 			}
-			const nodeName: string = target.nodeName.toUpperCase();
+			const nodeName = target.nodeName.toUpperCase();
 			// check if the input has a mousetrap class, and skip checking preventIn if so
 			// don't execute callback if the event was fired from inside an element listed in preventIn but not in allowIn
 			const shouldExecute =
@@ -94,7 +94,7 @@ export class HotkeysService {
 		if (Array.isArray(hotkey)) {
 			return Array.from(hotkey, key => (this.unpause(key) as Hotkey));
 		}
-		const index: number = this.pausedHotkeys.indexOf(hotkey);
+		const index = this.pausedHotkeys.indexOf(hotkey);
 		if (index !== -1) {
 			this.add(hotkey);
 			this.pausedHotkeys.splice(index, 1);

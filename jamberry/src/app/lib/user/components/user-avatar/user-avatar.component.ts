@@ -47,7 +47,7 @@ export class UserAvatarComponent {
 		if (!files || !user || files.length === 0) {
 			return;
 		}
-		const file: File = files[0];
+		const file = files[0];
 
 		this.jam.user.uploadUserImage({ id: user.id }, file)
 			.pipe(takeUntilDestroyed(this.lifeRef))

@@ -71,7 +71,7 @@ export class DialogUploadImageComponent implements DialogOverlay<{ folder: Jam.F
 		if (!files || files.length === 0 || !this.folder) {
 			return;
 		}
-		const file: File = files[0];
+		const file = files[0];
 		this.isIdle.set(false);
 		this.isUploading.set(true);
 		this.jam.artwork.createByUpload({ folderID: this.folder.id, types: [] }, file)

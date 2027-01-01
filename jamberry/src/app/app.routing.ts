@@ -1,4 +1,3 @@
-import type { ModuleWithProviders } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import type { LinkRoute } from '../@types/link-route';
 import { libaryRoutes } from './lib/library/library.routing';
@@ -130,6 +129,6 @@ export const routes: Array<LinkRoute> = [
 	{ path: '**', redirectTo: 'library' }
 ];
 
-export const routing: ModuleWithProviders<RouterModule> = RouterModule.forRoot(routes, {
+export const routing = RouterModule.forRoot(routes, {
 	scrollPositionRestoration: 'enabled'
 });

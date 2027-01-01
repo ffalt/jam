@@ -35,8 +35,8 @@ export class Hotkey {
 
 	get formatted(): Array<string> {
 		if (!this.formattedVal) {
-			const combo: string = this.combo[0];
-			const sequence: Array<string> = combo.split(/\s/);
+			const combo = this.combo[0];
+			const sequence = combo.split(/\s/);
 			for (let i = 0; i < sequence.length; i++) {
 				sequence[i] = Hotkey.symbolize(sequence[i]);
 			}
@@ -56,7 +56,7 @@ export class Hotkey {
 			return: SYMBOL_RETURN,
 			backspace: SYMBOL_BACKSPACE
 		};
-		const comboSplit: Array<string> = combo.split('+');
+		const comboSplit = combo.split('+');
 
 		for (let i = 0; i < comboSplit.length; i++) {
 			// try to resolve command / ctrl based on OS:

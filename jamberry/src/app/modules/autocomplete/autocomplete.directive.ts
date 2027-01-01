@@ -97,7 +97,7 @@ export class AutocompleteDirective implements OnInit, OnChanges, AutocompleteCon
 			return;
 		}
 		this.request(this.query)
-			.then((results: Array<AutocompleteOption<any>>) => {
+			.then(results => {
 				this.activeIndex = NO_INDEX;
 				this.options = results;
 				this.display();

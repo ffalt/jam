@@ -36,8 +36,8 @@ export class Matcher {
 		this.releaseLoader = new ReleaseLoaderHelper(
 			() => this.matchTree(),
 			() => this.shouldStop(),
-			async (id: string) => this.addReleaseGroupByID(id),
-			async (rg: MatchReleaseGroup) => this.loadBestMatchingCurrentRelease(rg)
+			async id => this.addReleaseGroupByID(id),
+			async rg => this.loadBestMatchingCurrentRelease(rg)
 		);
 	}
 
@@ -307,7 +307,7 @@ export class Matcher {
 		this.currentAction.set('Checking files with AcoustID');
 
 		// first make a list of all entries
-		const list: Array<AcoustIDEntry> = await this.collectList();
+		const list = await this.collectList();
 		if (this.isAborted()) {
 			return;
 		}

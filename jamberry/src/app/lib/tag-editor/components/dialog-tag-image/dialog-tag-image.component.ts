@@ -71,7 +71,7 @@ export class DialogTagImageComponent implements DialogOverlay<PicEdit> {
 		if (!files || files.length === 0) {
 			return;
 		}
-		const file: File = files[0];
+		const file = files[0];
 		const reader = new FileReader();
 
 		const onLoad = (ev: ProgressEvent<FileReader>): void => {

@@ -18,7 +18,7 @@ export function collectSidebarListItems(section: string, path: string): SidebarL
 	};
 	const entries = (root.children ?? [])
 		.filter(route => route.path && route.path.length > 0 && route.data?.name)
-		.map((route: LinkRoute) => {
+		.map(route => {
 			const id = route.data?.link ?? route.path;
 			return ({
 				name: route.data?.name ?? '',

@@ -134,7 +134,7 @@ export class ContextMenuService {
 		instance.menuClass.set(menuClass);
 		(overlay as OverlayRefWithContextMenu).contextMenu = contextMenuContent.instance;
 
-		const subscriptions: Subscription = new Subscription();
+		const subscriptions = new Subscription();
 		subscriptions.add(outputToObservable(contextMenuContent.instance.execute)
 			.subscribe(executeEvent => {
 				this.closeAllContextMenus({ eventType: 'execute', ...executeEvent });

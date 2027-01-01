@@ -60,7 +60,7 @@ export class DialogAvatarComponent implements DialogOverlay<Jam.User> {
 		if (!files || files.length === 0 || !this.user) {
 			return;
 		}
-		const file: File = files[0];
+		const file = files[0];
 		this.jam.user.uploadUserImage({ id: this.user.id }, file)
 			.pipe(takeUntilDestroyed(this.lifeRef))
 			.subscribe({

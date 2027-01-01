@@ -1,7 +1,6 @@
 import { inject, Service } from '@angular/core';
 import type { Route } from '@angular/router';
 import { JamService } from '@jam';
-import type { LinkRoute } from '../../../../../@types/link-route';
 import { routes } from '../../../../app.routing';
 import { ContextMenuObjComponent, type ContextMenuObjComponentOptions } from '../../components/context-menu-obj/context-menu-obj.component';
 import { ContextMenuSimpleComponent, type ContextMenuSimpleComponentOptions } from '../../components/context-menu-simple/context-menu-simple.component';
@@ -40,7 +39,7 @@ export class LibraryService {
 		if (tabSection?.children) {
 			return tabSection.children
 				.filter((r: Route) => !!r.data)
-				.map((r: LinkRoute) =>
+				.map(r =>
 					({
 						label: r.data?.name ?? '',
 						link: { route: `/library/${section}${r.path ? '/' : ''}${r.path}`, exact: r.path?.length === 0 },
@@ -58,7 +57,7 @@ export class LibraryService {
 		if (tabSection?.children) {
 			return tabSection.children
 				.filter((r: Route) => !!r.data)
-				.map((r: LinkRoute) =>
+				.map(r =>
 					({
 						label: r.data?.name ?? '',
 						link: { route: `/library/${section}/id/${id}${r.path ? '/' : ''}${r.path}`, exact: r.path?.length === 0 },
