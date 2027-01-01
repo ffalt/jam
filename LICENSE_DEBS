@@ -28,8 +28,6 @@ Single icons:
 | soundtrack | Icon Fonts, https://www.onlinewebfonts.com/icon/309930 | CC BY 3.0 |
 | bootleg | SVG Repo, https://www.svgrepo.com/svg/165683/sound-recorder | CC BY 4.0 per icon header; the site now states [SVG Repo License](https://www.svgrepo.com/page/licensing/) |
 | ep | SVG Repo, https://www.svgrepo.com/svg/98711/music-disc | [SVG Repo License](https://www.svgrepo.com/page/licensing/) |
-| single | SVG Silh, https://svgsilh.com/image/3259403.html | Not recorded |
-| wave | Min Kim, https://endlessicons.com/free-icons/sound-wave-icon/ | [Endless Icons terms](https://endlessicons.com/terms-of-use/): free to use, no redistribution "as is" |
 | discogs, musicbrainz | Logos of the respective services | Not recorded |
 
 The toast icons in `jamberry/src/app/modules/toast/toast.component.scss` are from
