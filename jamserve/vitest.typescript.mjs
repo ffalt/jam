@@ -25,6 +25,7 @@ export default function typescriptSources() {
 	}
 	const service = ts.createLanguageService({
 		...ts.sys,
+		useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
 		getCompilationSettings: () => config.options,
 		getCurrentDirectory: () => root,
 		getDefaultLibFileName: ts.getDefaultLibFilePath,
