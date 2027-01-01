@@ -1,0 +1,69 @@
+# Third-party licenses
+
+Jam itself is released under the [MIT License](LICENSE). That license does
+not cover the third-party material listed here, which stays under its own terms.
+
+## Icons
+
+The icons in `jamberry/src/app/lib/core/components/icons` come from the sets below.
+The header of each icon component names its source.
+
+| Set | Copyright | License |
+| --- | --- | --- |
+| Entypo | 2012 Daniel Bruce, https://www.entypo.com | [SIL OFL](https://scripts.sil.org/OFL) |
+| Font Awesome | 2016 Dave Gandy, https://fontawesome.com | SIL OFL |
+| Elusive | 2013 Aristeides Stathopoulos, https://aristeides.com | SIL OFL |
+| Iconic | 2012 P.J. Onori, https://somerandomdude.com/work/iconic/ | SIL OFL |
+| Typicons | 2012 Stephen Hutchings, https://typicons.com | SIL OFL |
+| MFG Labs | 2012 MFG Labs, https://www.mfglabs.com | SIL OFL |
+| Fontelico | 2012 Fontello project, https://fontello.com | SIL OFL |
+| Linecons | 2013 Designmodo, https://designmodo.com/linecons-free/ | CC BY |
+| Maki | Mapbox, https://mapbox.com/maki/ | BSD (current upstream versions are CC0 1.0) |
+
+Single icons:
+
+| Icon | Source | License |
+| --- | --- | --- |
+| audiobook | Icon Fonts, https://www.onlinewebfonts.com/icon | CC BY 3.0 |
+| soundtrack | Icon Fonts, https://www.onlinewebfonts.com/icon/309930 | CC BY 3.0 |
+| bootleg | SVG Repo, https://www.svgrepo.com/svg/165683/sound-recorder | CC BY 4.0 per icon header; the site now states [SVG Repo License](https://www.svgrepo.com/page/licensing/) |
+| ep | SVG Repo, https://www.svgrepo.com/svg/98711/music-disc | [SVG Repo License](https://www.svgrepo.com/page/licensing/) |
+| single | SVG Silh, https://svgsilh.com/image/3259403.html | Not recorded |
+| wave | Min Kim, https://endlessicons.com/free-icons/sound-wave-icon/ | [Endless Icons terms](https://endlessicons.com/terms-of-use/): free to use, no redistribution "as is" |
+| discogs, musicbrainz | Logos of the respective services | Not recorded |
+
+The toast icons in `jamberry/src/app/modules/toast/toast.component.scss` are from
+Font Awesome Free 5 (solid), licensed under [CC BY 4.0](https://fontawesome.com/license/free).
+
+## Fonts
+
+- Lato 2.015 (`jamberry/src/fonts/lato`)
+- Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name "Lato"
+- License: [SIL Open Font License 1.1](https://scripts.sil.org/OFL)
+
+## Source code included in this repository
+
+| Path | Based on | Copyright | License |
+| --- | --- | --- | --- |
+| `jamberry/src/app/modules/hotkeys` | [angular2-hotkeys](https://github.com/brtnshrdr/angular2-hotkeys) | 2016 Nick Richardson | [MIT](jamberry/src/app/modules/hotkeys/LICENSE) |
+| `jamberry/src/app/modules/ngx-contextmenu` | [ngx-contextmenu](https://github.com/isaacplmann/ngx-contextmenu) | 2016 https://github.com/isaacplmann/ngx-contextmenu | [MIT](jamberry/src/app/modules/ngx-contextmenu/LICENSE) |
+| `jamberry/src/app/modules/toast` | [ngx-toastr](https://github.com/scttcper/ngx-toastr) | 2019 Scott Cooper | [MIT](jamberry/src/app/modules/toast/LICENSE) |
+| `jamberry/src/app/modules/toast/toast.component.scss` | [angular-toastr](https://github.com/Foxandxss/angular-toastr) | 2014-2016 Jesús Rodríguez | MIT |
+| `jamberry/src/app/modules/defer-load/rect.ts` | [ng-lazyload-image](https://github.com/tjoskar/ng-lazyload-image) | 2016 Oskar Karlsson | MIT, text in file |
+| `jamberry/src/app/modules/theme/theme.catppuccin.ts` | [Catppuccin](https://github.com/catppuccin/catppuccin) | 2021 Catppuccin | MIT |
+| `jamberry/src/app/lib/core/pipes/ago.pipe.ts` | [time-ago-pipe](https://github.com/AndrewPoyntz/time-ago-pipe) | 2016 Andrew Poyntz | MIT, text in file |
+| `jamberry/src/app/lib/core/services/push-notification` | [ng2-notifications](https://github.com/alexcastillo/ng2-notifications) | 2016 Alex Castillo | MIT |
+| `jamberry/src/@types/soundmanager2` | [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) | Elton Lee | MIT |
+| `jamserve/src/utils/limiter` | [node-rate-limiter](https://github.com/jhurliman/node-rate-limiter) | 2011-2021 John Hurliman | [MIT](jamserve/src/utils/limiter/LICENSE.txt) |
+| `jamserve/src/modules/audio/formats/flac/lib` | [flac-metadata](https://github.com/claus/flac-metadata) | Claus Wahlers | MIT |
+| `jamserve/src/modules/audio/waveform` | [sm-waveform](https://github.com/StreamMachine/sm-waveform) | 2012-2016 Eric Richardson | MIT |
+| `jamserve/src/modules/image/avatar-generator.ts` | [avatar-generator](https://github.com/arusanov/avatar-generator) | 2018 arusanov | MIT |
+
+## Static files included in this repository
+
+| Path | Source | License |
+| --- | --- | --- |
+| `jamserve/static/api-docs/openapi-explorer.min.js` | [OpenAPI Explorer](https://github.com/Authress-Engineering/openapi-explorer) 2.2.730, Authress | [Apache-2.0](https://github.com/Authress-Engineering/openapi-explorer/blob/main/LICENSE) |
+| `jamserve/static/graphql` | [GraphQL Playground](https://github.com/graphql/graphql-playground), Copyright (c) 2017 Graphcool | MIT |
+| `jamserve/static/avatar-generator` | Images by [8biticon](https://github.com/matveyco/8biticon), via avatar-generator | None stated by 8biticon |
+| `jamserve/static/autotagging/every-noise-genres.json` | Derived from [Every Noise at Once](https://everynoise.com) by Glenn McDonald | Not recorded |
