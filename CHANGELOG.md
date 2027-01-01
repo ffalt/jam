@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.7.5](https://github.com/ffalt/jam/compare/v0.7.4...v0.7.5) (2027-01-01)
+
+### Features
+
+* **logo:** update jamberry logo ([5949a8c](https://github.com/ffalt/jam/commit/5949a8c6f0e338ae9316df6a382f70ff7ab8330b))
+
+### Bug Fixes
+
+* **orm:** remove cache with evictFromCache ([5ab43dd](https://github.com/ffalt/jam/commit/5ab43dd95232e387d8be0bedd26215ab728089e4))
+
 ## [0.7.4](https://github.com/ffalt/jam/compare/v0.7.3...v0.7.4) (2026-12-27)
 
 ### Features
