@@ -73,7 +73,7 @@ function buildOpenApiBase(version: string): OpenAPIObject {
 			title: 'JamApi',
 			description: 'Api for JamServe',
 			version,
-			license: { name: 'MIT', url: 'https://raw.githubusercontent.com/ffalt/jamserve/main/LICENSE' }
+			license: { name: 'MIT', url: 'https://raw.githubusercontent.com/ffalt/jam/main/LICENSE' }
 		},
 		servers: [{
 			url: 'http://localhost:4040/jam/{version}',

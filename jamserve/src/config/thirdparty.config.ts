@@ -19,7 +19,7 @@ export interface ThirdpartyToolsConfig {
 
 export const userAgent = `JamServe/${JAMSERVE_VERSION}`;
 export const LRCLIB_APP_NAME = 'Jam';
-export const contact = 'https://github.com/ffalt/jamserve';
+export const contact = 'https://github.com/ffalt/jam';
 
 export const ThirdPartyConfig: ThirdpartyToolsConfig = {
 	/*

@@ -6,7 +6,7 @@
 		"version": "0.2.1",
 		"license": {
 			"name": "MIT",
-			"url": "https://raw.githubusercontent.com/ffalt/jamserve/main/LICENSE"
+			"url": "https://raw.githubusercontent.com/ffalt/jam/main/LICENSE"
 		}
 	},
 	"servers": [
