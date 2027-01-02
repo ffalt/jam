@@ -29,6 +29,7 @@ export class IoService {
 	public readonly root = new IoCommandsRoot(this);
 	public readonly track = new IoCommandsTrack(this);
 	public scanning = false;
+	public afterRefreshDelay = 10_000;
 
 	private readonly rootStatus = new Map<string, RootStatus>();
 	private readonly queue: Array<IoRequest<WorkerRequestParameters>> = [];
@@ -81,7 +82,7 @@ export class IoService {
 						log.error(error);
 					});
 			}
-		}, 10_000);
+		}, this.afterRefreshDelay);
 	}
 
 	private clearAfterRefresh(): void {

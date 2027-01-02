@@ -17,6 +17,7 @@ export interface ENVConfigDB {
 	host?: string;
 	socket?: string;
 	port?: number | string;
+	schema?: string;
 }
 
 export interface ENVConfig {
