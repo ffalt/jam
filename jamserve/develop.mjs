@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const tscPath = fileURLToPath(import.meta.resolve("typescript/bin/tsc"));
+const tscPath = fileURLToPath(new URL("bin/tsc", import.meta.resolve("@typescript/native/package.json")));
 const compiler = spawn(process.execPath, [tscPath, "--watch", "--preserveWatchOutput", "--pretty"], { stdio: ["ignore", "pipe", "inherit"] });
 let server;
 let isRestarting = false;

@@ -128,10 +128,7 @@ export default ts.config(
 		ignores: ["**/test/**"]
 	},
 	{
-		files: [
-			"**/test/**/*.ts",
-			"deploy.ts"
-		],
+		files: ["**/test/**/*.ts"],
 		extends: [
 			js.configs.recommended,
 			...ts.configs.strictTypeChecked,

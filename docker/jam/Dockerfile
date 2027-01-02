@@ -10,7 +10,7 @@ WORKDIR /src/jamserve
 COPY jamserve/package.json jamserve/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
 COPY jamserve/ ./
-# deploy.ts runs `npm i` only to create the production package-lock.json, native modules are not needed here
+# deploy.mjs runs `npm i` only to create the production package-lock.json, native modules are not needed here
 RUN --mount=type=cache,target=/root/.npm npm_config_ignore_scripts=true npm run build:deploy
 
 # jamberry: angular production build in jamberry/dist

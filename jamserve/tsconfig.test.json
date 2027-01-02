@@ -8,7 +8,6 @@
     "types": ["node", "vitest/globals"]
   },
   "include": [
-    "deploy.ts",
     "test/**/*.ts",
     "**/*.test.ts",
     "**/*.d.ts"
