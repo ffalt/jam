@@ -36,6 +36,7 @@ async function start() {
 		},
 		engines: pack.engines,
 		overrides: pack.overrides,
+		allowScripts: pack.allowScripts,
 		dependencies: pack.dependencies
 	};
 	await fse.writeJson("deploy/package.json", result, { spaces: 2 });

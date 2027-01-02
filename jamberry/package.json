@@ -43,7 +43,6 @@
     "@angular/platform-browser": "22.3.4",
     "@angular/router": "22.3.4",
     "@types/d3": "^7.4.3",
-    "core-js": "3.52.0",
     "d3": "7.9.2",
     "mousetrap": "1.6.5",
     "ngx-image-cropper": "9.1.7",
@@ -86,7 +85,6 @@
     "fsevents@2.3.3": true,
     "lmdb@3.5.9": true,
     "msgpackr-extract@3.0.7": true,
-    "@parcel/watcher@2.6.0": true,
-    "core-js@3.52.0": true
+    "@parcel/watcher@2.6.0": true
   }
 }
