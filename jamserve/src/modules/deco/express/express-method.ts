@@ -80,7 +80,7 @@ export class ExpressMethod {
 			const target = method.getReturnType();
 			if (target === String) {
 				const result: string = await instanceFunction.apply(instance, parameters);
-				responder.sendString(context.req, context.res, result);
+				responder.sendString(context.req, context.res, result, method.responseStringMimeTypes?.at(0));
 				return;
 			}
 			const resultType = resultTypes.some(it => it.target === target);

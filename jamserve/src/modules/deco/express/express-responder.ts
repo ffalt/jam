@@ -19,8 +19,8 @@ export interface ApiBinaryResult {
 }
 
 export abstract class ApiBaseResponder {
-	sendString(_req: express.Request, res: express.Response, data: string): void {
-		res.set('Content-Type', 'text/plain').status(200).send(data);
+	sendString(_req: express.Request, res: express.Response, data: string, contentType: string = 'text/plain'): void {
+		res.set('Content-Type', contentType).status(200).send(data);
 	}
 
 	sendJSON(_req: express.Request, res: express.Response, data: unknown): void {
