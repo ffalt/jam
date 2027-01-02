@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import nock from 'nock';
 import { MusicbrainzClient, REQUEST_INTERVAL_MS } from '../../../src/modules/audio/clients/musicbrainz-client.js';
 import { MusicBrainzLookupType } from '../../../src/types/enums.js';
@@ -13,6 +13,15 @@ function makeClient(): MusicbrainzClient {
 }
 
 describe('MusicbrainzClient', () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+		vi.setTimerTickMode('nextTimerAsync');
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	test('spaces requests out instead of letting a burst through', async () => {
 		nock('https://musicbrainz.org').get(`/ws/2/release-group/${mbid}`).query(true).times(3).reply(200, releaseGroup);
 		const client = makeClient();

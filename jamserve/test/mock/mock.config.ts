@@ -9,13 +9,24 @@ export function getTestContainer(): Container {
 	return testContainer;
 }
 
-export const DBConfigs: Array<ENVConfigDB> = [
-	{ dialect: 'sqlite', name: 'jamtest' }
-];
+const workerID = Number(process.env.VITEST_POOL_ID ?? 1);
 
-if (!process.env.DISABLE_POSTGRES_TEST) {
-	DBConfigs.push({ dialect: 'postgres', name: 'jamtest', host: process.env.JAM_DB_HOST ?? 'localhost', port: 5432, user: 'test', password: 'test' });
-}
+export const postgresSchema = `jamtest_w${workerID}`;
+
+export const SqliteConfig: ENVConfigDB = { dialect: 'sqlite', name: 'jamtest' };
+
+const PostgresConfig: ENVConfigDB = {
+	dialect: 'postgres',
+	name: 'jamtest',
+	schema: postgresSchema,
+	host: process.env.JAM_DB_HOST ?? 'localhost',
+	port: 5432,
+	user: 'test',
+	password: 'test'
+};
+
+// empty outside of the database projects, so a database test missing in vitest.config.mjs fails with "No test suite found"
+export const DBConfigs: Array<ENVConfigDB> = [SqliteConfig, PostgresConfig].filter(db => db.dialect === process.env.JAM_TEST_DIALECT);
 
 export function bindMockConfig(dataPath: string, db: ENVConfigDB, withAdmin: boolean = true): void {
 	@injectable()
@@ -23,7 +34,7 @@ export function bindMockConfig(dataPath: string, db: ENVConfigDB, withAdmin: boo
 		env: ENVConfig = {
 			domain: 'http://localhost:4141',
 			host: '0.0.0.0',
-			port: 4141,
+			port: 4141 + workerID,
 			minPasswordLength: 10,
 			jwt: { maxAge: 800_000, refreshMaxAge: 1_600_000, secret: 'secret' },
 			session: { proxy: false, maxAge: 800_000, absoluteMaxAge: 3_200_000, secret: 'secret', secure: false, allowedCookieDomains: [] },

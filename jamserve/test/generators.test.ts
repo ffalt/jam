@@ -4,7 +4,7 @@ import tmp from 'tmp';
 import yauzl, { Entry, ZipFile } from 'yauzl';
 import fse from 'fs-extra';
 import supertest from 'supertest';
-import { bindMockConfig, DBConfigs, getTestContainer } from './mock/mock.config.js';
+import { bindMockConfig, SqliteConfig, getTestContainer } from './mock/mock.config.js';
 import { waitEngineStart } from './mock/mock.engine.js';
 import TestAgent from 'supertest/lib/agent.js';
 import { describe, it, beforeAll, afterAll } from 'vitest';
@@ -116,7 +116,7 @@ describe('Generators', () => {
 	beforeAll(async () => {
 		nock.cleanAll();
 		dir = tmp.dirSync();
-		bindMockConfig(dir.name, DBConfigs.at(0)!, false);
+		bindMockConfig(dir.name, SqliteConfig, false);
 		server = getTestContainer().get(Server);
 		await server.init();
 		await server.engine.init();

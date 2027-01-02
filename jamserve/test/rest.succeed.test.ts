@@ -1,25 +1,12 @@
-import jestOpenAPI from 'jest-openapi';
-import nock from 'nock';
-import { Server } from '../src/modules/server/server.js';
-import tmp from 'tmp';
-import 'passport';
-import fse from 'fs-extra';
-import { OpenAPIObject } from '../src/modules/deco/builder/openapi-helpers.js';
-import supertest from 'supertest';
-import { JAMAPI_URL_VERSION } from '../src/modules/engine/rest/version.js';
-import { bindMockConfig, DBConfigs, getTestContainer } from './mock/mock.config.js';
-import { FolderType, RootScanStrategy, UserRole } from '../src/types/enums.js';
-import { waitEngineStart } from './mock/mock.engine.js';
-import { MockRequests, RequestMock } from './mock/mock.request.js';
-import { ensureTrailingPathSeparator } from '../src/utils/fs-utils.js';
 import path from 'node:path';
-import { buildMockRoot, MockRoot, writeAndStoreExternalMedia, writeAndStoreMock } from './mock/mock.root.js';
-import { OpenAPISpecObject } from 'openapi-validator';
-import TestAgent from 'supertest/lib/agent.js';
+import fse from 'fs-extra';
 import { describe, expect, beforeAll, afterAll, it } from 'vitest';
-
-const apiPrefix = `/jam/${JAMAPI_URL_VERSION}/`;
-const roles = [UserRole.admin, UserRole.podcast, UserRole.upload, UserRole.stream];
+import { FolderType, RootScanStrategy } from '../src/types/enums.js';
+import { ensureTrailingPathSeparator } from '../src/utils/fs-utils.js';
+import { DBConfigs } from './mock/mock.config.js';
+import { RequestMock } from './mock/mock.request.js';
+import { RestTest, startRestTest, stopRestTest } from './mock/mock.rest.js';
+import { buildMockRoot, MockRoot, writeAndStoreExternalMedia, writeAndStoreMock } from './mock/mock.root.js';
 
 interface MockEntities {
 	album: { id: string };
@@ -501,192 +488,21 @@ const MOCK_CASES: Array<MockCase> = [
 ];
 
 describe.each(DBConfigs)('REST with %o', db => {
-	let server: Server;
-	let dir: tmp.DirResult;
-	let openapi: OpenAPIObject;
-	let request: TestAgent<supertest.Test>;
-	let mockCall: (mock: RequestMock, expected: number, token?: string, binary?: boolean) => supertest.Test;
+	let test: RestTest;
+	let server: RestTest['server'];
+	let dir: RestTest['dir'];
+	let tokens: RestTest['tokens'];
+	let validMocks: RestTest['validMocks'];
+	let mockCall: RestTest['mockCall'];
 	let mockRoot: MockRoot;
-	const tokens: Record<string, string> = {
-		admin: '',
-		podcast: '',
-		stream: '',
-		upload: ''
-	};
-	let mocks: Array<RequestMock>;
-	let validMocks: Array<RequestMock>;
 
 	beforeAll(async () => {
-		nock.cleanAll();
-		dir = tmp.dirSync();
-		bindMockConfig(dir.name, db, false);
-		server = getTestContainer().get(Server);
-		await server.init();
-		await server.engine.init();
-		await server.engine.orm.drop();
-		await server.engine.start();
-		await server.start();
-		await waitEngineStart(server.engine);
-		const orm = server.engine.orm.fork();
-
-		request = supertest(`http://${server.configService.env.host}:${server.configService.env.port}`);
-
-		await server.engine.user.createUser(orm, 'all', 'all@localhost', 'all', true, true, true, true);
-		const response = await request.post(`${apiPrefix}auth/login`)
-			.send({ username: 'all', password: 'all', client: 'supertest-tests', jwt: true });
-		if (response.status !== 200) {
-			throw new Error(`Invalid Test Setup, Login failed ${response.text}`);
-		}
-		tokens.all = response.body.jwt;
-
-		for (const role of roles) {
-			await server.engine.user.createUser(
-				orm,
-				role,
-				`${role}@localhost`,
-				role,
-				role === UserRole.admin,
-				role === UserRole.stream,
-				role === UserRole.upload,
-				role === UserRole.podcast
-			);
-			const res2 = await request.post(`${apiPrefix}auth/login`)
-				.send({ username: role, password: role, client: 'supertest-tests', jwt: true });
-			if (res2.status !== 200) {
-				throw new Error(`Invalid Test Setup, Login failed ${res2.text}`);
-			}
-			tokens[role] = res2.body.jwt;
-		}
-
-		openapi = JSON.parse(server.docs.getOpenApiSchema());
-		const joi = (jestOpenAPI as any).default ?? (jestOpenAPI as any);
-		joi(openapi as OpenAPISpecObject);
-
-		const get = (mock: RequestMock, expected: number, token?: string, binary?: boolean): supertest.Test => {
-			let url = apiPrefix + mock.apiName;
-			if (mock.params) {
-				const split = mock.apiName.split('/');
-				let api = split.at(-1) ?? '';
-				for (const [key, value] of Object.entries(mock.params)) {
-					api = api.replace(`{${key}}`, () => encodeURIComponent(String(value)));
-				}
-				if (api.trim().length === 0) {
-					expected = 404;
-				}
-				split[split.length - 1] = api;
-				url = apiPrefix + split.join('/');
-			}
-			const message = JSON.stringify({ url, message: token ? undefined : 'should fail of missing auth', mock }, undefined, '\t');
-			return request.get(url)
-				.query(mock.data)
-				.set('Authorization', token ? `Bearer ${token}` : '')
-				.expect(response => {
-					if (response.status !== expected) {
-						console.error(message + JSON.stringify(response.text));
-					}
-					expect(response.status).toBe(expected);
-					if (expected === 200 && !binary && process.env.API_SPEC_TEST !== 'false') {
-						expect(response).toSatisfyApiSpec();
-					}
-				});
-		};
-		const post = (mock: RequestMock, expected: number, token?: string, binary?: boolean): supertest.Test => {
-			let url = apiPrefix + mock.apiName;
-			if (mock.params) {
-				const split = mock.apiName.split('/');
-				let api = split.at(-1) ?? '';
-				for (const [key, value] of Object.entries(mock.params)) {
-					api = api.replace(`{${key}}`, () => String(value));
-				}
-				if (api.trim().length === 0) {
-					expected = 404;
-				}
-				split[split.length - 1] = api;
-				url = apiPrefix + split.join('/');
-			}
-			const message = JSON.stringify({ url, message: token ? undefined : 'should fail of missing auth', mock }, undefined, '\t');
-			return request.post(url)
-				.query({})
-				.send(mock.data)
-				.set('Authorization', token ? `Bearer ${token}` : '')
-				.expect(res => {
-					if (res.status !== expected) {
-						console.error(message + JSON.stringify(res.text));
-					}
-					expect(res.status).toBe(expected);
-					if (expected === 200 && !binary && process.env.API_SPEC_TEST !== 'false') {
-						expect(res).toSatisfyApiSpec();
-					}
-				});
-		};
-		mockCall = (mock, expected, token, binary): supertest.Test => {
-			return mock.method === 'get' ? get(mock, expected, token, binary) : post(mock, expected, token, binary);
-		};
-		mocks = await MockRequests.generateRequestMocks(openapi);
-		validMocks = [];
-		for (const call of mocks) {
-			if (call.valid && validMocks.every(c => c.apiName !== call.apiName)) {
-				validMocks.push(call);
-			}
-		}
+		test = await startRestTest(db);
+		({ server, dir, tokens, validMocks, mockCall } = test);
 	});
+
 	afterAll(async () => {
-		await server.engine.stop();
-		await server.stop();
-		await fse.remove(dir.name);
-	});
-
-	describe('must fail', () => {
-		it('should have MOCK_CASES entry for every valid GET mock', () => {
-			const covered = new Set(MOCK_CASES.map(testCase => testCase.apiName));
-			const uncovered = validMocks.filter(mock => mock.method === 'get' && !covered.has(mock.apiName));
-			expect(uncovered.map(mock => mock.apiName)).toEqual([]);
-		});
-		it('should reject all invalid calls', async () => {
-			const invalidMocks = mocks.filter(call => !call.valid);
-			expect(invalidMocks.length).toBeGreaterThan(0);
-			for (const call of invalidMocks) {
-				await mockCall(call, call.expect, tokens.all);
-			}
-		});
-		it('should reject all calls without auth', async () => {
-			const validNonAuthMocks = mocks.filter(call => call.roles.length > 0);
-			expect(validNonAuthMocks.length).toBeGreaterThan(0);
-			for (const call of validNonAuthMocks) {
-				await mockCall(call, 401);
-			}
-		});
-		it.each(roles)('should reject all calls without role %s', async role => {
-			const validRejectMocks = mocks.filter(call => call.roles.length > 0 && !call.roles.includes(role));
-			expect(validRejectMocks.length).toBeGreaterThan(0);
-			for (const call of validRejectMocks) {
-				await mockCall(call, 401, tokens[role]);
-			}
-		});
-	});
-
-	describe('token refresh', () => {
-		it('should renew the jwt with the refresh token and rotate it', async () => {
-			const login = await request.post(`${apiPrefix}auth/login`)
-				.send({ username: 'all', password: 'all', client: 'supertest-tests', jwt: true });
-			expect(login.status).toBe(200);
-			expect(login.body.refreshToken).toBeDefined();
-
-			const refreshed = await request.post(`${apiPrefix}auth/refresh`).send({ refreshToken: login.body.refreshToken });
-			expect(refreshed.status).toBe(200);
-			expect(refreshed).toSatisfyApiSpec();
-			expect(refreshed.body.refreshToken).not.toBe(login.body.refreshToken);
-
-			const session = await request.get(`${apiPrefix}session`).set('Authorization', `Bearer ${refreshed.body.jwt}`);
-			expect(session.body.user?.name).toBe('all');
-			const old = await request.get(`${apiPrefix}session`).set('Authorization', `Bearer ${login.body.jwt}`);
-			expect(old.body.user).toBeUndefined();
-		});
-
-		it('should reject an invalid refresh token', async () => {
-			const response = await request.post(`${apiPrefix}auth/refresh`).send({ refreshToken: 'invalid' });
-			expect(response.status).toBe(401);
-		});
+		await stopRestTest(test);
 	});
 
 	describe('must succeed', () => {
@@ -727,6 +543,12 @@ describe.each(DBConfigs)('REST with %o', db => {
 
 		afterAll(async () => {
 			await fse.remove(dir.name);
+		});
+
+		it('should have MOCK_CASES entry for every valid GET mock', () => {
+			const covered = new Set(MOCK_CASES.map(testCase => testCase.apiName));
+			const uncovered = validMocks.filter(mock => mock.method === 'get' && !covered.has(mock.apiName));
+			expect(uncovered.map(mock => mock.apiName)).toEqual([]);
 		});
 
 		it.each(MOCK_CASES)('should succeed $apiName', async testCase => {

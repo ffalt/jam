@@ -2,7 +2,7 @@ import { EngineService } from '../src/modules/engine/services/engine.service.js'
 import tmp from 'tmp';
 import fse from 'fs-extra';
 import { bindMockConfig, DBConfigs, getTestContainer } from './mock/mock.config.js';
-import { waitEngineStart } from './mock/mock.engine.js';
+import { resetDatabase, waitEngineStart } from './mock/mock.engine.js';
 import { MockFeed1 } from './mock/mock.rss-feed.js';
 import { Podcast } from '../src/entity/podcast/podcast.js';
 import { mockNock, mockNockURL } from './mock/mock.nock.js';
@@ -41,7 +41,7 @@ describe.each(DBConfigs)('Services with %o', db => {
 
 		engine = getTestContainer().get(EngineService);
 		await engine.init();
-		await engine.orm.drop();
+		await resetDatabase(engine.orm);
 		await engine.start();
 		await waitEngineStart(engine);
 		orm = engine.orm.fork();

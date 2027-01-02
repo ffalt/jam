@@ -2,7 +2,7 @@ import { describe, beforeEach, afterEach, expect, it, vi } from 'vitest';
 import tmp from 'tmp';
 import fse from 'fs-extra';
 import { bindMockConfig, DBConfigs, getTestContainer } from '../../mock/mock.config.js';
-import { waitEngineStart } from '../../mock/mock.engine.js';
+import { resetDatabase, waitEngineStart } from '../../mock/mock.engine.js';
 import { EngineService } from '../../../src/modules/engine/services/engine.service.js';
 import { Orm } from '../../../src/modules/engine/services/orm.service.js';
 import { LYRICS_MISS_TTL_MS, MetadataService } from '../../../src/entity/metadata/metadata.service.js';
@@ -27,7 +27,7 @@ describe.each(DBConfigs)('lyrics search storage with %o', db => {
 		bindMockConfig(dir.name, db);
 		engine = getTestContainer().get(EngineService);
 		await engine.init();
-		await engine.orm.drop();
+		await resetDatabase(engine.orm);
 		await engine.start();
 		await waitEngineStart(engine);
 		orm = engine.orm.fork();

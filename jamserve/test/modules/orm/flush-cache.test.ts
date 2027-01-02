@@ -3,6 +3,7 @@ import fse from 'fs-extra';
 import { Transaction } from 'sequelize';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindMockConfig, DBConfigs, getTestContainer } from '../../mock/mock.config.js';
+import { resetDatabase } from '../../mock/mock.engine.js';
 import { OrmService } from '../../../src/modules/engine/services/orm.service.js';
 import { ConfigService } from '../../../src/modules/engine/services/config.service.js';
 import { Settings } from '../../../src/entity/settings/settings.js';
@@ -18,7 +19,7 @@ describe.each(DBConfigs)('EntityManager.flush cache with %o', db => {
 		bindMockConfig(dir.name, db);
 		ormService = getTestContainer().get(OrmService);
 		await ormService.init(getTestContainer().get(ConfigService));
-		await ormService.drop();
+		await resetDatabase(ormService);
 		await ormService.start();
 		const orm = ormService.fork();
 		settings = orm.Settings.create({ ...where, data: '{}', version: 'old' });

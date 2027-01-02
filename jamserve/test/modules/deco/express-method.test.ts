@@ -21,6 +21,7 @@ class RecordingResponder extends ApiBaseResponder {
 	ok = 0;
 	binary: Array<ApiBinaryResult> = [];
 	strings: Array<string> = [];
+	stringTypes: Array<string | undefined> = [];
 	data: Array<unknown> = [];
 	errors: Array<unknown> = [];
 
@@ -28,8 +29,9 @@ class RecordingResponder extends ApiBaseResponder {
 		this.binary.push(data);
 	}
 
-	sendString(_req: express.Request, _res: express.Response, data: string): void {
+	sendString(_req: express.Request, _res: express.Response, data: string, contentType?: string): void {
 		this.strings.push(data);
+		this.stringTypes.push(contentType);
 	}
 
 	sendData(_req: express.Request, _res: express.Response, data: unknown): void {
@@ -315,6 +317,15 @@ describe('ExpressMethod', () => {
 			await lastHandler(router.gets[0])(buildRequest(), noopResponse, noopNext);
 
 			expect(responderOf(options).strings).toEqual(['hello']);
+		});
+
+		test('should send a string result with its documented content type', async () => {
+			const options = buildOptions();
+			const method = buildMethod({ getReturnType: () => String, responseStringMimeTypes: ['image/svg+xml'] });
+			const { router } = registerGet(method, options, buildController(() => '<svg/>'));
+			await lastHandler(router.gets[0])(buildRequest(), noopResponse, noopNext);
+
+			expect(responderOf(options).stringTypes).toEqual(['image/svg+xml']);
 		});
 
 		test('should send a binary result', async () => {

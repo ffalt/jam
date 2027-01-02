@@ -52,13 +52,9 @@ jobs:
       - name: Test
         if: github.event_name == 'pull_request'
         run: npm run test
-        env:
-          API_SPEC_TEST: false
       - name: Test with coverage
         if: github.event_name != 'pull_request'
         run: npm run coverage
-        env:
-          API_SPEC_TEST: false
       - uses: qltysh/qlty-action/coverage@v2.8.1
         if: github.event_name != 'pull_request'
         with:

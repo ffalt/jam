@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import nock from 'nock';
 import { bestMatch, LrclibClient, LrclibRateLimitError, lrclibDuration, LrclibResult, REQUEST_INTERVAL_MS, REQUEST_INTERVAL_MS_WITH_KEY, retryAfterMS } from '../../../src/modules/audio/clients/lrclib-client.js';
 
@@ -12,6 +12,15 @@ function makeClient(options: { apiKey?: string; appId?: string } = {}): LrclibCl
 }
 
 describe('LrclibClient', () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+		vi.setTimerTickMode('nextTimerAsync');
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	describe('identification headers', () => {
 		test('sends no lrclib header when neither key nor app id is configured', async () => {
 			const scope = nock('https://lrclib.net', { badheaders: ['Lrclib-Api-Key', 'Lrclib-App-Id'] }).get('/api/get').query(true).reply(200, lyrics);

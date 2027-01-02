@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { WebserviceClient } from '../../src/utils/webservice-client.js';
 
 class ProbeClient extends WebserviceClient {
@@ -17,6 +17,15 @@ async function measureSpend(tokensPerInterval: number, count: number): Promise<n
 }
 
 describe('WebserviceClient rate limit', () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+		vi.setTimerTickMode('nextTimerAsync');
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	test('spaces requests out over the declared interval', async () => {
 		expect(await measureSpend(1, 4)).toBeGreaterThanOrEqual(500);
 	});
